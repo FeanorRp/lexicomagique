@@ -410,12 +410,15 @@
   }
 
   function login(main, head, error) {
-    main.innerHTML = head +
+    var form =
       '<div class="pt-login"><div class="staff-tabs pt-tabs"><button type="button" class="on" data-role="prof">Professeur</button><button type="button" data-role="staff">Ministère de la Magie</button><button type="button" data-role="gazette">Gazette</button></div>' +
       '<form id="ptForm" class="pt-form">' +
       '<label class="staff-full" id="ptNameRow" hidden>Nom<input id="ptName" maxlength="40" autocomplete="nickname"></label>' +
       '<label class="staff-full"><span id="ptSecretLabel">Code professeur</span><input id="ptSecret" type="password" autocomplete="current-password"></label>' +
-      '<div class="staff-actions"><span id="ptMsg" class="staff-msg err" role="status"></span><button class="primary">Entrer</button></div></form></div></div>';
+      '<div class="staff-actions"><span id="ptMsg" class="staff-msg err" role="status"></span><button class="primary">Entrer</button></div></form></div>';
+    var carte = window.FPCarte;
+    main.innerHTML = carte ? '<div class="wrap">' + carte.html('<h2 class="mm-title">Portail des Archives</h2><p class="mm-sub">Réservé aux professeurs et au Ministère de la Magie.</p>' + form) + "</div>"
+                           : head + form + "</div>";
     var role = "prof", f = main.querySelector("#ptForm"), msg = main.querySelector("#ptMsg");
     msg.textContent = error || "";
     main.querySelector("#ptName").value = store("fp-staff-name");
@@ -441,7 +444,8 @@
         if (fp() && fp().route) fp().route(); else portal(main);
       }).catch(function (err) { msg.className = "staff-msg err"; msg.textContent = err.message; });
     };
-    setTimeout(function () { var i = main.querySelector("#ptSecret"); if (i) i.focus({ preventScroll: true }); }, 30);
+    function focus() { var i = main.querySelector("#ptSecret"); if (i) i.focus({ preventScroll: true }); }
+    if (carte) carte.bind(main, focus); else setTimeout(focus, 30);
   }
 
   function render(main, ses, r) {
