@@ -829,11 +829,11 @@ ellipse.pf-rib { stroke: #10140f; }
 .mm-zone { overflow-x: clip; padding: 0; margin: -20px 0 -60px; }
 .mm { --u: min(calc((100vw - 296px - 124px) / 2), calc((100vh - 40px) / 1.1)); position: relative; width: calc(var(--u) * 2); height: max(calc(100vh - 40px), calc(var(--u) * 1.1)); left: 50%; margin-left: calc(var(--u) * -1); perspective: 2200px; }
 .mm-center, .mm-f, .mm-b { background-color: #d9bb82;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .08 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),
+  background-image: linear-gradient(rgba(38, 20, 4, .15), rgba(38, 20, 4, .15)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .08 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='4' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .28 0 0 0 0 .1 0 0 0 -2.6 1.25'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23b)'/%3E%3C/svg%3E"),
     linear-gradient(180deg, transparent 32.8%, rgba(90, 55, 20, .28) 33.3%, rgba(255, 245, 215, .35) 33.8%, transparent 34.6%, transparent 65.8%, rgba(90, 55, 20, .28) 66.3%, rgba(255, 245, 215, .35) 66.8%, transparent 67.6%),
     radial-gradient(ellipse at 30% 20%, rgba(255, 246, 215, .5), transparent 55%), radial-gradient(ellipse at 75% 85%, rgba(110, 65, 20, .3), transparent 60%);
-  background-size: 220px 220px, 600px 600px, 100% 100%, 100% 100%, 100% 100%; }
+  background-size: 100% 100%, 220px 220px, 600px 600px, 100% 100%, 100% 100%, 100% 100%; }
 .mm-center { position: absolute; top: 0; left: calc(var(--u) / 2); width: var(--u); height: 100%; box-sizing: border-box; padding: calc(var(--u) * .1) calc(var(--u) * .1); font-size: calc(var(--u) / 28);
   box-shadow: inset 0 0 50px rgba(80, 45, 12, .6), 0 18px 40px rgba(0, 0, 0, .55); display: flex; align-items: center; }
 .mm-in { width: 100%; visibility: hidden; opacity: 0; transition: opacity .9s ease 1.3s, visibility 0s 1.3s; }
@@ -856,7 +856,7 @@ ellipse.pf-rib { stroke: #10140f; }
 .mm-l .mm-art { left: 0; }
 .mm-r .mm-art { left: calc(var(--u) / -2); }
 .mm svg { width: 100%; height: 100%; display: block; }
-.mm-wall { fill: rgba(222, 196, 140, .92); stroke: #4a2c17; stroke-width: 1.3; stroke-linejoin: round; }
+.mm-wall { fill: rgba(195, 170, 120, .92); stroke: #4a2c17; stroke-width: 1.3; stroke-linejoin: round; }
 .mm-roof { fill: rgba(200, 170, 120, .55); stroke: #4a2c17; stroke-width: 1.2; stroke-linejoin: round; }
 .mm-thin { fill: none; stroke: #4a2c17; stroke-width: .9; stroke-linecap: round; }
 .mm-hatch { fill: none; stroke: #4a2c17; stroke-width: .5; opacity: .7; }
@@ -878,7 +878,7 @@ ellipse.pf-rib { stroke: #10140f; }
 .mm .staff-tabs button { background: transparent; color: #4a2c17; border: 1px solid rgba(74, 44, 23, .45); font-size: 12px; padding: 5px 8px; }
 .mm .staff-tabs button.on { color: #3b1a10; border-color: #4a2c17; box-shadow: inset 0 -2px 0 #8a5a22; background: rgba(255, 245, 220, .4); }
 .mm .pt-form label { color: #3b2212; font-family: "IM Fell English", serif; }
-.mm .pt-form input { background: rgba(250, 236, 200, .45); color: #2a1608; border: 0; border-bottom: 1.5px solid #4a2c17; }
+.mm .pt-form input { background: rgba(222, 203, 164, .45); color: #2a1608; border: 0; border-bottom: 1.5px solid #4a2c17; }
 .mm .pt-form input:focus { box-shadow: none; border-bottom-color: #8a1c1c; }
 .mm .staff-msg { color: #5a3a20; } .mm .staff-msg.err { color: #8a1c1c; }
 .mm.instant .mm-door, .mm.instant .mm-in { transition: none; }
@@ -904,9 +904,16 @@ ellipse.pf-rib { stroke: #10140f; }
 @keyframes mmHint { 50% { opacity: .35; } }
 .mm-castle { opacity: .92; }
 /* a l'ouverture : le plan se dessine a l'encre */
-.mm.open:not(.instant) .mm-b path:not([stroke-dasharray]) { stroke-dasharray: 1; stroke-dashoffset: 1; animation: mmDraw 2.4s ease-out .5s forwards; }
-.mm.open:not(.instant) .mm-b text, .mm.open:not(.instant) .mm-b circle, .mm.open:not(.instant) .mm-b ellipse { opacity: 0; animation: mmInk 1s ease 1.6s forwards; }
-.mm.open:not(.instant) .mm-b .mm-step { animation: mmInk 1s ease 1.6s forwards, mmStep 3.6s linear 2.6s infinite; }
+.mm-sc.pre { opacity: 0; }
+.mm-sc.in .mm-d { stroke-dasharray: 1; stroke-dashoffset: 1; animation: mmDraw 2.2s ease-out forwards; }
+.mm-sc.in .mm-ink { opacity: 0; animation: mmInk 1s ease 1.2s forwards; }
+.mm-sc.in .mm-ch { opacity: 0; animation: mmInk .35s ease forwards; }
+.mm-sc.in .mm-step { animation-delay: 1.6s; }
+/* l'encre est bue par le parchemin : les traits se retirent, le reste palit */
+.mm-sc.out { animation: mmGone 1.6s ease-in forwards; }
+.mm-sc.out .mm-d { stroke-dasharray: 1; stroke-dashoffset: 0; animation: mmUndraw 1.5s ease-in 0s forwards !important; }
+@keyframes mmUndraw { to { stroke-dashoffset: -1; } }
+@keyframes mmGone { to { opacity: 0; filter: blur(1.2px); } }
 @keyframes mmDraw { to { stroke-dashoffset: 0; } }
 @keyframes mmInk { to { opacity: 1; } }
 .mm:not(.open) .mm-door { animation: mmBreath 3.2s ease-in-out infinite; }
