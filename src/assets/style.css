@@ -298,7 +298,7 @@ kbd { font: 11px Cinzel, serif; opacity: .65; margin-left: 4px; }
   .hero.left h1, .lesson-head h1 { font-size: 28px; }
   .pager { grid-template-columns: 1fr; }
 }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *:not(.mm, .mm *) { animation: none !important; transition: none !important; } }
 
 /* ---------- Reglement en texte ---------- */
 .rules-toc { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: -6px 0 26px; }
@@ -838,7 +838,7 @@ ellipse.pf-rib { stroke: #10140f; }
   background-size: 220px 220px, 600px 600px, 100% 100%, 100% 100%, 100% 100%; }
 .mm-center { position: absolute; top: 0; left: calc(var(--u) / 2); width: var(--u); height: 100%; box-sizing: border-box; padding: calc(var(--u) * .1) calc(var(--u) * .1); font-size: calc(var(--u) / 28);
   box-shadow: inset 0 0 50px rgba(80, 45, 12, .6), 0 18px 40px rgba(0, 0, 0, .55); display: flex; align-items: center; }
-.mm-in { width: 100%; visibility: hidden; opacity: 0; transition: opacity .9s ease 1s, visibility 0s 1s; }
+.mm-in { width: 100%; visibility: hidden; opacity: 0; transition: opacity .9s ease 1.3s, visibility 0s 1.3s; }
 .mm.open .mm-in { visibility: visible; opacity: 1; }
 .mm-door { position: absolute; top: 0; width: calc(var(--u) / 2); height: 100%; padding: 0; border: 0; background: none; cursor: pointer; z-index: 3;
   transform-style: preserve-3d; transition: transform 1.3s cubic-bezier(.55, .05, .3, 1), opacity .6s ease 1.2s; }
@@ -890,15 +890,17 @@ ellipse.pf-rib { stroke: #10140f; }
   .mm.open .mm-door { opacity: 0; pointer-events: none; }
   .mm.open .mm-center { position: relative; }
 }
-@media (prefers-reduced-motion: reduce) { .mm-door, .mm-in { transition: none; } .mm-step { animation: none; opacity: .7; } }
 .mm-caps { font: 500 13px Cinzel, serif; fill: #3b2212; letter-spacing: .14em; text-anchor: middle; opacity: .85; }
 .mm-center::before { content: ""; position: absolute; inset: calc(var(--u) * .035); border: 1.5px solid rgba(74, 44, 23, .7); outline: 1px solid rgba(74, 44, 23, .45); outline-offset: -5px; pointer-events: none; }
 .mm-crest { width: 46%; margin: 0 auto 6px; } .mm-crest svg { height: auto; }
-.mm-title { font-size: clamp(20px, calc(var(--u) / 15), 34px); }
-.mm-sub { font-size: clamp(14px, calc(var(--u) / 24), 19px); }
-.mm .pt-form input { font-size: clamp(16px, calc(var(--u) / 24), 20px); }
-.mm .staff-tabs button { font-size: clamp(12px, calc(var(--u) / 36), 15px); }
-.mm .pt-login { max-width: 460px; margin: 0 auto; }
+.mm-title { font-size: clamp(22px, calc(var(--u) / 13), 48px); margin-bottom: .3em; }
+.mm-sub { font-size: clamp(15px, calc(var(--u) / 30), 24px); margin-bottom: 1.2em; }
+.mm .pt-form input { font-size: clamp(16px, calc(var(--u) / 32), 22px); padding: .55em .7em; }
+.mm .pt-form label { font-size: clamp(14px, calc(var(--u) / 40), 19px); }
+.mm .pt-form button { font-size: clamp(14px, calc(var(--u) / 40), 19px); padding: .55em 1.4em; }
+.mm .staff-tabs button { font-size: clamp(12px, calc(var(--u) / 42), 18px); padding: .45em .9em; }
+.mm .staff-tabs { gap: .5em; margin-bottom: 1.2em; }
+.mm .pt-login { max-width: min(640px, 100%); margin: 0 auto; }
 .mm-c { text-anchor: middle; }
 .mm-hint { animation: mmHint 2.4s ease-in-out infinite; }
 @keyframes mmHint { 50% { opacity: .35; } }
@@ -914,4 +916,11 @@ ellipse.pf-rib { stroke: #10140f; }
 @keyframes mmBreath { 50% { transform: rotateY(-2.5deg); } }
 .mm:not(.open) .mm-r { animation-name: mmBreathR; }
 @keyframes mmBreathR { 50% { transform: rotateY(2.5deg); } }
-@media (prefers-reduced-motion: reduce) { .mm-door, .mm-hint, .mm-b * { animation: none !important; } }
+/* le parchemin prend toute la largeur de la zone principale (pas la limite de 1000px) ; --u calcule par carte.js */
+.wrap:has(.mm-zone) { max-width: none; }
+.mm-center { padding: calc(var(--u) * .12) calc(var(--u) * .09); }
+/* ouverture des volets : animation explicite (une transition ne demarre pas quand la "respiration" est en cours) */
+.mm.open:not(.instant) .mm-l { animation: mmOpenL 1.6s cubic-bezier(.55, .05, .3, 1) both; }
+.mm.open:not(.instant) .mm-r { animation: mmOpenR 1.6s cubic-bezier(.55, .05, .3, 1) .12s both; }
+@keyframes mmOpenL { 0% { transform: rotateY(0deg); } 18% { transform: rotateY(-12deg); } 100% { transform: rotateY(-180deg); } }
+@keyframes mmOpenR { 0% { transform: rotateY(0deg); } 18% { transform: rotateY(12deg); } 100% { transform: rotateY(180deg); } }

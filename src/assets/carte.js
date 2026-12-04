@@ -136,12 +136,21 @@
   }
   function bind(root, onOpen) {
     var mm = root.querySelector("#mm"); if (!mm) return;
+    // taille : le parchemin deplie (2u de large) occupe toute la zone principale disponible
+    function fit() {
+      if (!mm.isConnected) { window.removeEventListener("resize", fit); return; }
+      if (window.innerWidth <= 760) { mm.style.removeProperty("--u"); return; }
+      var zone = mm.parentNode, w = zone.getBoundingClientRect().width;
+      var u = Math.max(300, Math.min(w / 2 - 6, (window.innerHeight - 30) / 0.95));
+      mm.style.setProperty("--u", u.toFixed(1) + "px");
+    }
+    fit(); window.addEventListener("resize", fit);
     function openIt() {
       if (mm.classList.contains("open")) return;
       mm.querySelectorAll(".mm-b path").forEach(function (p) { p.setAttribute("pathLength", "1"); });
       mm.classList.add("open");
       window.__fpCarteOpen = true;
-      setTimeout(function () { if (onOpen) onOpen(); }, mm.classList.contains("instant") ? 0 : 1300);
+      setTimeout(function () { if (onOpen) onOpen(); }, mm.classList.contains("instant") ? 0 : 1700);
     }
     mm.querySelectorAll(".mm-door").forEach(function (d) { d.addEventListener("click", openIt); });
     if (mm.classList.contains("open") && onOpen) onOpen();
