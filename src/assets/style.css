@@ -899,3 +899,19 @@ ellipse.pf-rib { stroke: #10140f; }
 .mm .pt-form input { font-size: clamp(16px, calc(var(--u) / 24), 20px); }
 .mm .staff-tabs button { font-size: clamp(12px, calc(var(--u) / 36), 15px); }
 .mm .pt-login { max-width: 460px; margin: 0 auto; }
+.mm-c { text-anchor: middle; }
+.mm-hint { animation: mmHint 2.4s ease-in-out infinite; }
+@keyframes mmHint { 50% { opacity: .35; } }
+.mm-castle { opacity: .92; }
+/* a l'ouverture : le plan se dessine a l'encre */
+.mm.open:not(.instant) .mm-b path:not([stroke-dasharray]) { stroke-dasharray: 1; stroke-dashoffset: 1; animation: mmDraw 2.4s ease-out .5s forwards; }
+.mm.open:not(.instant) .mm-b text, .mm.open:not(.instant) .mm-b circle, .mm.open:not(.instant) .mm-b ellipse { opacity: 0; animation: mmInk 1s ease 1.6s forwards; }
+.mm.open:not(.instant) .mm-b .mm-step { animation: mmInk 1s ease 1.6s forwards, mmStep 3.6s linear 2.6s infinite; }
+@keyframes mmDraw { to { stroke-dashoffset: 0; } }
+@keyframes mmInk { to { opacity: 1; } }
+.mm:not(.open) .mm-door { animation: mmBreath 3.2s ease-in-out infinite; }
+.mm:not(.open) .mm-r { animation-delay: .15s; }
+@keyframes mmBreath { 50% { transform: rotateY(-2.5deg); } }
+.mm:not(.open) .mm-r { animation-name: mmBreathR; }
+@keyframes mmBreathR { 50% { transform: rotateY(2.5deg); } }
+@media (prefers-reduced-motion: reduce) { .mm-door, .mm-hint, .mm-b * { animation: none !important; } }
