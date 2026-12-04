@@ -71,7 +71,7 @@
       '<text x="' + x + '" y="' + (y - r - 6) + '" class="mm-lab" style="font-size:7px">N</text>';
   }
   // scenes des volets : chaque lieu est un plan complet (170 x 442) ; la boucle les fait defiler
-  var SC = ["ouest", "salle", "astro", "est", "cachots", "biblio"];
+  var SC = ["ouest", "salle", "astro", "commune", "est", "cachots", "infirmerie", "biblio", "voliere"];
   function scene(name) {
     LBL = 0;
     var s = SCENES[name](), R = rng(11 + SC.indexOf(name) * 12);
@@ -177,6 +177,72 @@
     s += '<path d="M120 352 h16 v12 h-16 Z M120 352 l16 12 M136 352 l-16 12" class="mm-thin"/>';
     s += lab(85, 376, "Réserve", 9) + lab(85, 386, "accès interdit", 6.5);
     s += steps(52, 386, 3, 0) + lab(52, 352, "Un élève", 6);
+    return s;
+  };
+  SCENES.commune = function () {
+    var s = lab(85, 22, "SALLE COMMUNE", 8, 0, true) + flourish(85, 29, 28);
+    // tableau qui garde l'entree
+    s += '<path d="M70 42 h30 v24 h-30 Z M74 46 h22 v16 h-22 Z" class="mm-thin"/><ellipse cx="85" cy="53" rx="4" ry="5" class="mm-thin"/>' + lab(132, 56, "entrée secrète", 6.5);
+    s += dl("M85 66 V100");
+    // salle ronde : cheminee, fauteuils, tapis
+    s += dl(poly(85, 160, 62, 48));
+    s += '<path d="M30 138 h12 v44 h-12" class="mm-thin" style="stroke-width:2"/><path d="M35 168 q4 -7 1 -12 q6 5 3 12 M37 150 q3 -5 1 -9 q4 4 2 9" class="mm-thin"/>' + lab(52, 160, "cheminée", 6, -90);
+    s += '<circle cx="96" cy="160" r="24" class="mm-thin" stroke-dasharray="2 2"/><circle cx="96" cy="160" r="6" class="mm-thin"/>';
+    [[78, 146], [112, 146], [78, 170], [112, 170], [96, 136]].forEach(function (p) { s += '<path d="M' + (p[0] - 5) + " " + (p[1] - 3) + " v7 h10 v-7 M" + (p[0] - 5) + " " + p[1] + ' h10" class="mm-thin"/>'; });
+    s += lab(85, 205, "Salle commune", 9);
+    // escaliers vers les dortoirs
+    s += stairs(52, 216, 16, 32, 6, 0) + stairs(102, 216, 16, 32, 6, 0);
+    s += dl("M18 248 H80 V330 H18 Z M90 248 H152 V330 H90 Z");
+    [24, 40, 56, 96, 112, 128].forEach(function (x) {
+      for (var r = 0; r < 2; r++) { var y = 262 + r * 34; s += '<path d="M' + x + " " + y + " h12 v20 h-12 Z M" + x + " " + (y + 5) + ' h12" class="mm-thin"/>'; }
+    });
+    s += lab(49, 344, "Dortoir", 7.5) + lab(121, 344, "Dortoir", 7.5);
+    // tableau d'affichage
+    s += '<path d="M58 366 h54 v30 h-54 Z" class="mm-thin" style="stroke-width:1.6"/><path d="M63 372 h14 v10 h-14 Z M82 371 h12 v14 h-12 Z M98 374 h10 v9 h-10 Z M68 386 h20 v6 h-20 Z" class="mm-hatch"/>';
+    s += lab(85, 410, "Tableau d'affichage", 7) + compass(146, 424, 7);
+    s += steps(128, 192, 4, -20) + lab(140, 236, "Un élève", 6);
+    return s;
+  };
+  SCENES.infirmerie = function () {
+    var s = lab(85, 22, "INFIRMERIE", 8, 0, true) + flourish(85, 29, 26);
+    // longue salle aux lits alignes
+    s += dl("M70 46 H18 V300 H152 V46 H100") + '<path d="M70 46 q2 10 12 12 M100 46 q-2 10 -12 12" class="mm-thin"/>';
+    for (var y = 66; y <= 272; y += 30) {
+      s += '<path d="M26 ' + y + " h22 v11 h-22 Z M30 " + y + " v11 M122 " + y + " h22 v11 h-22 Z M140 " + y + ' v11" class="mm-thin"/>';
+      if ((y - 66) % 60 === 30) s += '<path d="M54 ' + (y - 4) + " l4 4 l-4 4 l4 4 l-4 4 M116 " + (y - 4) + ' l-4 4 l4 4 l-4 4 l4 4" class="mm-thin"/>';
+    }
+    s += lab(85, 160, "Infirmerie", 9.5);
+    // chariot de soins
+    s += '<path d="M76 196 h18 v10 h-18 Z" class="mm-thin"/><circle cx="80" cy="194" r="1.6" class="mm-thin"/><circle cx="86" cy="193" r="1.2" class="mm-thin"/><circle cx="91" cy="194" r="1.6" class="mm-thin"/>';
+    s += steps(80, 290, 5, 0) + lab(110, 290, "Un élève", 6);
+    // bureau et reserve de potions
+    s += dl("M57 300 V316") + dl("M18 316 H96 V392 H18 Z") + dl("M129 300 V316") + dl("M106 316 H152 V392 H106 Z");
+    s += '<path d="M28 334 h36" class="mm-thin" style="stroke-width:3"/><circle cx="46" cy="346" r="3" class="mm-thin"/><path d="M28 372 h58 M28 380 h58" class="mm-hatch" stroke-dasharray="2 1.5"/>';
+    for (var b = 0; b < 12; b++) s += '<circle cx="' + (115 + (b % 4) * 10) + '" cy="' + (332 + Math.floor(b / 4) * 18) + '" r="2.6" class="mm-thin"/><path d="M' + (115 + (b % 4) * 10) + " " + (329.4 + Math.floor(b / 4) * 18) + ' v-3" class="mm-thin"/>';
+    s += lab(57, 404, "Bureau", 7.5) + lab(57, 413, "de l'infirmière", 6.5) + lab(129, 404, "Potions", 7.5) + lab(129, 413, "de soin", 6.5);
+    return s;
+  };
+  SCENES.voliere = function () {
+    var s = lab(85, 22, "VOLIÈRE", 8, 0, true) + flourish(85, 29, 22);
+    // tour ronde, perchoirs en cercle, hiboux
+    s += dl(poly(85, 128, 62, 48));
+    s += '<circle cx="85" cy="128" r="48" class="mm-thin" stroke-dasharray="1.5 2.5"/><circle cx="85" cy="128" r="28" class="mm-thin" stroke-dasharray="1.5 2.5"/>';
+    for (var k = 0; k < 12; k++) { var a = k * Math.PI / 6; s += '<path d="M' + r1(85 + Math.cos(a) * 32) + " " + r1(128 + Math.sin(a) * 32) + " L" + r1(85 + Math.cos(a) * 57) + " " + r1(128 + Math.sin(a) * 57) + '" class="mm-thin"/>'; }
+    for (var o = 0; o < 10; o++) {
+      var b = o * Math.PI / 5 + .3, ox = r1(85 + Math.cos(b) * 44), oy = r1(128 + Math.sin(b) * 44);
+      s += '<ellipse cx="' + ox + '" cy="' + oy + '" rx="2.6" ry="3.6" fill="#4a2c17"/><circle cx="' + r1(ox - 1) + '" cy="' + r1(oy - 1.5) + '" r=".6" fill="#c1a676"/><circle cx="' + r1(ox + 1) + '" cy="' + r1(oy - 1.5) + '" r=".6" fill="#c1a676"/>';
+    }
+    for (var h = 0; h < 7; h++) s += '<path d="M' + (76 + h * 3) + " " + (122 + (h % 3) * 4) + ' l6 -2" class="mm-hatch"/>';
+    s += lab(138, 206, "Volière", 9.5);
+    // escalier de pierre et allee vers le chateau
+    s += stairs(77, 192, 16, 60, 10, 0) + dl("M85 252 C85 290 120 300 120 330 C120 362 70 362 62 392 V430");
+    // salle du courrier
+    s += dl("M12 286 H70 V350 H12 Z");
+    for (var e = 0; e < 6; e++) { var ex = 20 + (e % 3) * 16, ey = 298 + Math.floor(e / 3) * 22; s += '<path d="M' + ex + " " + ey + " h12 v8 h-12 Z M" + ex + " " + ey + " l6 5 l6 -5" + '" class="mm-thin"/>'; }
+    s += lab(41, 364, "Courrier", 7.5);
+    // plumes
+    [[130, 268], [30, 230], [142, 400]].forEach(function (p) { s += '<path d="M' + p[0] + " " + p[1] + " q4 -6 10 -8 q-2 6 -10 8 l9 -7" + '" class="mm-thin"/>'; });
+    s += steps(124, 346, 4, 10) + lab(146, 360, "Un élève", 6) + lab(100, 428, "vers le château", 6.5) + compass(30, 420, 7);
     return s;
   };
   SCENES.ouest = function () {
