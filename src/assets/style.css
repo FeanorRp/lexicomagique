@@ -1,7 +1,8 @@
 /* Lexico Magique - grimoire : parchemin brun/or (clair), nuit violette/or (sombre).
    Les ornements SVG (coins, volutes, textures) sont dans ornaments.css. */
 :root {
-  --creme: #a08a60; /* papier unique : carte, pages du grimoire, parchemins des profs, Gazette */
+  --creme: #a08a60;
+  --encre: #4a2c17; --encre-t: #3b2212; --encre-m: #5a3a20; /* encre des papiers (claire sur papier sombre) */ /* papier unique : carte, pages du grimoire, parchemins des profs, Gazette */
   --bg: #efe3c8;
   --bg-glow: rgba(255, 236, 190, .9);
   --panel: #f8efdb;
@@ -858,31 +859,31 @@ ellipse.pf-rib { stroke: #10140f; }
 .mm-l .mm-art { left: 0; }
 .mm-r .mm-art { left: calc(var(--u) / -2); }
 .mm svg { width: 100%; height: 100%; display: block; }
-.mm-wall { fill: rgba(195, 170, 120, .92); stroke: #4a2c17; stroke-width: 1.3; stroke-linejoin: round; }
-.mm-roof { fill: rgba(200, 170, 120, .55); stroke: #4a2c17; stroke-width: 1.2; stroke-linejoin: round; }
-.mm-thin { fill: none; stroke: #4a2c17; stroke-width: .9; stroke-linecap: round; }
-.mm-hatch { fill: none; stroke: #4a2c17; stroke-width: .5; opacity: .7; }
-.mm-win { fill: #4a2c17; opacity: .85; }
+.mm-wall { fill: rgba(195, 170, 120, .92); stroke: var(--encre); stroke-width: 1.3; stroke-linejoin: round; }
+.mm-roof { fill: rgba(200, 170, 120, .55); stroke: var(--encre); stroke-width: 1.2; stroke-linejoin: round; }
+.mm-thin { fill: none; stroke: var(--encre); stroke-width: .9; stroke-linecap: round; }
+.mm-hatch { fill: none; stroke: var(--encre); stroke-width: .5; opacity: .7; }
+.mm-win { fill: var(--encre); opacity: .85; }
 .mm-pl { font: 700 13px Cinzel, serif; fill: #e8cf8f; text-anchor: middle; letter-spacing: .06em; }
 .mm-pl-s { font: italic 10px "IM Fell English", serif; letter-spacing: 0; }
-.mm-ban { font: 700 8px Cinzel, serif; fill: #4a2c17; text-anchor: middle; letter-spacing: .1em; }
-.mm-hand { font: italic 23px "IM Fell English", serif; fill: #3b2212; }
+.mm-ban { font: 700 8px Cinzel, serif; fill: var(--encre); text-anchor: middle; letter-spacing: .1em; }
+.mm-hand { font: italic 23px "IM Fell English", serif; fill: var(--encre-t); }
 .mm-hand-s { font-size: 17px; }
-.mm-lab { font: italic 9.5px "IM Fell English", serif; fill: #3b2212; text-anchor: middle; }
+.mm-lab { font: italic 9.5px "IM Fell English", serif; fill: var(--encre-t); text-anchor: middle; }
 .mm-labc { font-family: Cinzel, serif; font-style: normal; letter-spacing: .2em; }
 .mm-who { font-size: 8px; }
 .mm-step { opacity: 0; animation: mmStep 3.6s linear infinite; }
 @keyframes mmStep { 0% { opacity: 0; } 8% { opacity: .9; } 45% { opacity: .9; } 60%, 100% { opacity: 0; } }
-.mm-title { font: 700 22px "Cinzel Decorative", Cinzel, serif; color: #3b1a10; text-align: center; margin: 0 0 4px; }
-.mm-sub { font: italic 15px "IM Fell English", serif; color: #5a3a20; text-align: center; margin: 0 0 14px; }
+.mm-title { font: 700 22px "Cinzel Decorative", Cinzel, serif; color: var(--encre-t); text-align: center; margin: 0 0 4px; }
+.mm-sub { font: italic 15px "IM Fell English", serif; color: var(--encre-m); text-align: center; margin: 0 0 14px; }
 .mm .pt-login { background: none; border: 0; box-shadow: none; padding: 0; margin: 0; max-width: none; }
 .mm .staff-tabs { flex-wrap: wrap; justify-content: center; }
-.mm .staff-tabs button { background: transparent; color: #4a2c17; border: 1px solid rgba(74, 44, 23, .45); font-size: 12px; padding: 5px 8px; }
-.mm .staff-tabs button.on { color: #3b1a10; border-color: #4a2c17; box-shadow: inset 0 -2px 0 #8a5a22; background: rgba(255, 245, 220, .4); }
-.mm .pt-form label { color: #3b2212; font-family: "IM Fell English", serif; }
-.mm .pt-form input { background: rgba(190, 166, 122, .5); color: #2a1608; border: 0; border-bottom: 1.5px solid #4a2c17; }
+.mm .staff-tabs button { background: transparent; color: var(--encre); border: 1px solid color-mix(in srgb, var(--encre) 45%, transparent); font-size: 12px; padding: 5px 8px; }
+.mm .staff-tabs button.on { color: var(--encre-t); border-color: var(--encre); box-shadow: inset 0 -2px 0 #8a5a22; background: rgba(255, 245, 220, .4); }
+.mm .pt-form label { color: var(--encre-t); font-family: "IM Fell English", serif; }
+.mm .pt-form input { background: color-mix(in srgb, var(--creme), var(--encre) 14%); color: var(--encre-t); border: 0; border-bottom: 1.5px solid var(--encre); }
 .mm .pt-form input:focus { box-shadow: none; border-bottom-color: #8a1c1c; }
-.mm .staff-msg { color: #5a3a20; } .mm .staff-msg.err { color: #8a1c1c; }
+.mm .staff-msg { color: var(--encre-m); } .mm .staff-msg.err { color: #8a1c1c; }
 .mm.instant .mm-door, .mm.instant .mm-in { transition: none; }
 @media (max-width: 760px) {
   .mm { --u: min(420px, 92vw); height: auto; min-height: calc(var(--u) * 1.3); }
@@ -890,8 +891,8 @@ ellipse.pf-rib { stroke: #10140f; }
   .mm.open .mm-door { opacity: 0; pointer-events: none; }
   .mm.open .mm-center { position: relative; }
 }
-.mm-caps { font: 500 13px Cinzel, serif; fill: #3b2212; letter-spacing: .14em; text-anchor: middle; opacity: .85; }
-.mm-center::before { content: ""; position: absolute; inset: calc(var(--u) * .035); border: 1.5px solid rgba(74, 44, 23, .7); outline: 1px solid rgba(74, 44, 23, .45); outline-offset: -5px; pointer-events: none; }
+.mm-caps { font: 500 13px Cinzel, serif; fill: var(--encre-t); letter-spacing: .14em; text-anchor: middle; opacity: .85; }
+.mm-center::before { content: ""; position: absolute; inset: calc(var(--u) * .035); border: 1.5px solid color-mix(in srgb, var(--encre) 70%, transparent); outline: 1px solid color-mix(in srgb, var(--encre) 45%, transparent); outline-offset: -5px; pointer-events: none; }
 .mm-crest { width: 46%; margin: 0 auto 6px; } .mm-crest svg { height: auto; }
 .mm-title { font-size: clamp(22px, calc(var(--u) / 13), 48px); margin-bottom: .3em; }
 .mm-sub { font-size: clamp(15px, calc(var(--u) / 30), 24px); margin-bottom: 1.2em; }

@@ -2,7 +2,6 @@
 // Dessin a l'encre original (chateau, couloirs, empreintes), genere en SVG.
 (function () {
   "use strict";
-  var INK = "#4a2c17";
   function r1(n) { return Math.round(n * 10) / 10; }
   function rng(seed) { return function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
 
@@ -27,14 +26,14 @@
     var s = '<g transform="rotate(' + rot + " " + x + " " + y + ')">';
     for (var i = 0; i < n; i++) {
       var px = x + (i % 2 ? 6 : 0), py = y - i * 13;
-      s += '<g class="mm-step" style="animation-delay:' + r1(i * 0.45) + 's"><ellipse cx="' + px + '" cy="' + py + '" rx="2.3" ry="4" fill="' + INK + '"/><ellipse cx="' + px + '" cy="' + (py + 6) + '" rx="1.7" ry="1.9" fill="' + INK + '"/></g>';
+      s += '<g class="mm-step" style="animation-delay:' + r1(i * 0.45) + 's"><ellipse cx="' + px + '" cy="' + py + '" rx="2.3" ry="4" style="fill:var(--encre)"/><ellipse cx="' + px + '" cy="' + (py + 6) + '" rx="1.7" ry="1.9" style="fill:var(--encre)"/></g>';
     }
     return s + "</g>";
   }
   // interieur des volets : plan a l'encre (murs a double trait, tours rondes, couloirs courbes, escaliers)
   function dl(d, w) { // mur a double trait : trait d'encre epais, evide par un trait parchemin
     w = w || 6;
-    return '<path d="' + d + '" fill="none" stroke="#4a2c17" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>' +
+    return '<path d="' + d + '" fill="none" style="stroke:var(--encre)" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>' +
       '<path d="' + d + '" fill="none" stroke="#c1a676" stroke-width="' + (w - 2.2) + '" stroke-linecap="round" stroke-linejoin="round" class="mm-dlin"/>';
   }
   // etiquette manuscrite : chaque lettre est un tspan qui s'ecrit a son tour (delai croissant d'une etiquette a l'autre)
@@ -47,7 +46,7 @@
   }
   function flourish(x, y, w) {
     return '<path d="M' + (x - w) + " " + y + " q" + (w / 4) + " -4 " + (w / 2) + " 0 t" + (w / 2) + " 0 M" + x + " " + y + " q" + (w / 4) + " 4 " + (w / 2) + " 0 t" + (w / 2) + ' 0" class="mm-thin"/>' +
-      '<circle cx="' + x + '" cy="' + y + '" r="1.3" fill="#4a2c17"/>';
+      '<circle cx="' + x + '" cy="' + y + '" r="1.3" style="fill:var(--encre)"/>';
   }
   function spiral(cx, cy, r) {
     var d = "", n = 60;
@@ -66,7 +65,7 @@
   }
   function compass(x, y, r) {
     return '<g class="mm-thin"><circle cx="' + x + '" cy="' + y + '" r="' + r + '"/><circle cx="' + x + '" cy="' + y + '" r="' + (r * .72) + '" stroke-dasharray="1 2"/>' +
-      '<path d="M' + x + " " + (y - r - 4) + " L" + (x + 3) + " " + y + " L" + x + " " + (y + r + 4) + " L" + (x - 3) + " " + y + ' Z" fill="#4a2c17"/>' +
+      '<path d="M' + x + " " + (y - r - 4) + " L" + (x + 3) + " " + y + " L" + x + " " + (y + r + 4) + " L" + (x - 3) + " " + y + ' Z" style="fill:var(--encre)"/>' +
       '<path d="M' + (x - r - 4) + " " + y + " L" + x + " " + (y + 3) + " L" + (x + r + 4) + " " + y + " L" + x + " " + (y - 3) + ' Z"/></g>' +
       '<text x="' + x + '" y="' + (y - r - 6) + '" class="mm-lab" style="font-size:7px">N</text>';
   }
@@ -87,7 +86,7 @@
     s += dl("M70 300 H22 V52 H148 V300 H100");
     // estrade et table des professeurs
     s += '<path d="M30 90 H140" class="mm-thin"/><path d="M44 72 H126" class="mm-thin" style="stroke-width:1.8"/>';
-    for (var c = 0; c < 8; c++) s += '<circle cx="' + (50 + c * 10) + '" cy="66" r="1.5" fill="#4a2c17"/>';
+    for (var c = 0; c < 8; c++) s += '<circle cx="' + (50 + c * 10) + '" cy="66" r="1.5" style="fill:var(--encre)"/>';
     s += lab(85, 84, "Table des professeurs", 6.5);
     // quatre longues tables et leurs bancs
     for (var t = 0; t < 4; t++) {
@@ -97,7 +96,7 @@
     // bougies flottantes
     for (var k = 0; k < 16; k++) {
       var cx = r1(28 + R() * 114), cy = r1(100 + R() * 172);
-      s += '<path d="M' + cx + " " + cy + ' v-4" class="mm-thin"/><ellipse cx="' + cx + '" cy="' + r1(cy - 5.6) + '" rx=".9" ry="1.5" fill="#4a2c17"/>';
+      s += '<path d="M' + cx + " " + cy + ' v-4" class="mm-thin"/><ellipse cx="' + cx + '" cy="' + r1(cy - 5.6) + '" rx=".9" ry="1.5" style="fill:var(--encre)"/>';
     }
     s += lab(85, 291, "Grande Salle", 9.5) + lab(13, 176, "plafond enchanté", 6.5, -90);
     s += '<path d="M70 300 q2 10 12 12 M100 300 q-2 10 -12 12" class="mm-thin"/>';
@@ -114,10 +113,10 @@
     s += dl(poly(85, 108, 56, 48));
     for (var k = 0; k < 28; k++) { var a = k * Math.PI * 2 / 28; s += '<path d="M' + r1(85 + Math.cos(a) * 59) + " " + r1(108 + Math.sin(a) * 59) + " L" + r1(85 + Math.cos(a) * 64) + " " + r1(108 + Math.sin(a) * 64) + '" class="mm-thin" style="stroke-width:2.2"/>'; }
     s += '<circle cx="85" cy="108" r="40" class="mm-thin" stroke-dasharray="1.5 2.5"/>';
-    for (var st = 0; st < 18; st++) { var ra = R() * Math.PI * 2, rr = 6 + R() * 30; s += '<circle cx="' + r1(85 + Math.cos(ra) * rr) + '" cy="' + r1(108 + Math.sin(ra) * rr) + '" r=".8" fill="#4a2c17"/>'; }
+    for (var st = 0; st < 18; st++) { var ra = R() * Math.PI * 2, rr = 6 + R() * 30; s += '<circle cx="' + r1(85 + Math.cos(ra) * rr) + '" cy="' + r1(108 + Math.sin(ra) * rr) + '" r=".8" style="fill:var(--encre)"/>'; }
     var pts = [[62, 92], [74, 80], [90, 86], [104, 76], [112, 92], [100, 104]];
     s += '<path d="M' + pts.map(function (p) { return p[0] + " " + p[1]; }).join(" L") + '" class="mm-thin"/>';
-    pts.forEach(function (p) { s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.5" fill="#4a2c17"/>'; });
+    pts.forEach(function (p) { s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.5" style="fill:var(--encre)"/>'; });
     s += '<path d="M70 134 L102 114" class="mm-thin" style="stroke-width:3.2"/><path d="M84 125 L78 142 M84 125 L90 142 M84 125 L86 144" class="mm-thin"/>';
     s += lab(128, 186, "Plate-forme", 8);
     // escalier en colimacon
@@ -125,7 +124,7 @@
     // salle des cartes celestes (sphere armillaire)
     s += dl("M85 262 V294") + dl(poly(85, 332, 42, 8, Math.PI / 8));
     s += '<circle cx="85" cy="332" r="16" class="mm-thin"/><ellipse cx="85" cy="332" rx="16" ry="6" class="mm-thin" transform="rotate(30 85 332)"/>' +
-      '<ellipse cx="85" cy="332" rx="16" ry="6" class="mm-thin" transform="rotate(-30 85 332)"/><circle cx="85" cy="332" r="2" fill="#4a2c17"/>';
+      '<ellipse cx="85" cy="332" rx="16" ry="6" class="mm-thin" transform="rotate(-30 85 332)"/><circle cx="85" cy="332" r="2" style="fill:var(--encre)"/>';
     s += lab(85, 388, "Salle des cartes célestes", 7.5);
     // remparts
     var d = "M10 414"; for (var m = 0; m < 14; m++) d += " h5 v-5 h5 v5";
@@ -230,7 +229,7 @@
     for (var k = 0; k < 12; k++) { var a = k * Math.PI / 6; s += '<path d="M' + r1(85 + Math.cos(a) * 32) + " " + r1(128 + Math.sin(a) * 32) + " L" + r1(85 + Math.cos(a) * 57) + " " + r1(128 + Math.sin(a) * 57) + '" class="mm-thin"/>'; }
     for (var o = 0; o < 10; o++) {
       var b = o * Math.PI / 5 + .3, ox = r1(85 + Math.cos(b) * 44), oy = r1(128 + Math.sin(b) * 44);
-      s += '<ellipse cx="' + ox + '" cy="' + oy + '" rx="2.6" ry="3.6" fill="#4a2c17"/><circle cx="' + r1(ox - 1) + '" cy="' + r1(oy - 1.5) + '" r=".6" fill="#cbb48a"/><circle cx="' + r1(ox + 1) + '" cy="' + r1(oy - 1.5) + '" r=".6" fill="#cbb48a"/>';
+      s += '<ellipse cx="' + ox + '" cy="' + oy + '" rx="2.6" ry="3.6" style="fill:var(--encre)"/><circle cx="' + r1(ox - 1) + '" cy="' + r1(oy - 1.5) + '" r=".6" style="fill:var(--creme)"/><circle cx="' + r1(ox + 1) + '" cy="' + r1(oy - 1.5) + '" r=".6" style="fill:var(--creme)"/>';
     }
     for (var h = 0; h < 7; h++) s += '<path d="M' + (76 + h * 3) + " " + (122 + (h % 3) * 4) + ' l6 -2" class="mm-hatch"/>';
     s += lab(138, 206, "Volière", 9.5);
@@ -263,7 +262,7 @@
       s += stairs(116, 262, 18, 62, 11, -14) + lab(148, 296, "escalier mouvant", 7, -76);
       // cour du cloitre
       s += dl("M14 262 Q14 256 20 256 H92 Q98 256 98 262 V326 Q98 332 92 332 H20 Q14 332 14 326 Z");
-      for (var c = 0; c < 6; c++) s += '<circle cx="' + (24 + c * 13) + '" cy="266" r="1.4" fill="#4a2c17"/><circle cx="' + (24 + c * 13) + '" cy="322" r="1.4" fill="#4a2c17"/>';
+      for (var c = 0; c < 6; c++) s += '<circle cx="' + (24 + c * 13) + '" cy="266" r="1.4" style="fill:var(--encre)"/><circle cx="' + (24 + c * 13) + '" cy="322" r="1.4" style="fill:var(--encre)"/>';
       s += '<path d="M30 300 q8 -16 16 0 t16 0 t16 0" class="mm-thin"/>' + lab(56, 288, "Cour du cloître", 8);
       // serres
       s += dl("M20 404 V380 Q34 362 48 380 V404 M56 404 V380 Q70 362 84 380 V404 M92 404 V380 Q106 362 120 380 V404");
