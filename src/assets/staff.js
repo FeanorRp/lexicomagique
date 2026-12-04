@@ -417,7 +417,8 @@
       '<label class="staff-full"><span id="ptSecretLabel">Code professeur</span><input id="ptSecret" type="password" autocomplete="current-password"></label>' +
       '<div class="staff-actions"><span id="ptMsg" class="staff-msg err" role="status"></span><button class="primary">Entrer</button></div></form></div>';
     var carte = window.FPCarte;
-    main.innerHTML = carte ? '<div class="wrap">' + carte.html('<h2 class="mm-title">Portail des Archives</h2><p class="mm-sub">Réservé aux professeurs et au Ministère de la Magie.</p>' + form) + "</div>"
+    main.innerHTML = carte ? '<div class="wrap">' + carte.html('<div class="mm-crest"><svg viewBox="0 0 120 20" aria-hidden="true"><path d="M2 10 q14 -9 28 0 t28 0 M62 10 q14 9 28 0 t28 0" fill="none" stroke="#4a2c17"/><path d="M60 3 l4 7 -4 7 -4 -7 z" fill="#4a2c17"/></svg></div>' +
+      '<h2 class="mm-title">Portail des Archives</h2><p class="mm-sub">Réservé aux professeurs et au Ministère de la Magie.</p>' + form) + "</div>"
                            : head + form + "</div>";
     var role = "prof", f = main.querySelector("#ptForm"), msg = main.querySelector("#ptMsg");
     msg.textContent = error || "";
