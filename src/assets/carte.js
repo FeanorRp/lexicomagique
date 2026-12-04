@@ -230,7 +230,7 @@
     for (var k = 0; k < 12; k++) { var a = k * Math.PI / 6; s += '<path d="M' + r1(85 + Math.cos(a) * 32) + " " + r1(128 + Math.sin(a) * 32) + " L" + r1(85 + Math.cos(a) * 57) + " " + r1(128 + Math.sin(a) * 57) + '" class="mm-thin"/>'; }
     for (var o = 0; o < 10; o++) {
       var b = o * Math.PI / 5 + .3, ox = r1(85 + Math.cos(b) * 44), oy = r1(128 + Math.sin(b) * 44);
-      s += '<ellipse cx="' + ox + '" cy="' + oy + '" rx="2.6" ry="3.6" fill="#4a2c17"/><circle cx="' + r1(ox - 1) + '" cy="' + r1(oy - 1.5) + '" r=".6" fill="#c1a676"/><circle cx="' + r1(ox + 1) + '" cy="' + r1(oy - 1.5) + '" r=".6" fill="#c1a676"/>';
+      s += '<ellipse cx="' + ox + '" cy="' + oy + '" rx="2.6" ry="3.6" fill="#4a2c17"/><circle cx="' + r1(ox - 1) + '" cy="' + r1(oy - 1.5) + '" r=".6" fill="#cbb48a"/><circle cx="' + r1(ox + 1) + '" cy="' + r1(oy - 1.5) + '" r=".6" fill="#cbb48a"/>';
     }
     for (var h = 0; h < 7; h++) s += '<path d="M' + (76 + h * 3) + " " + (122 + (h % 3) * 4) + ' l6 -2" class="mm-hatch"/>';
     s += lab(138, 206, "Volière", 9.5);
