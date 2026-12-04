@@ -134,6 +134,9 @@ def main():
         "subjects": [{"name": s, "slug": slugify(s), "count": sum(l["subject"] == s for l in lessons)} for s in subjects],
         "lessons": lessons,
         "retired": sorted(retired, key=lambda r: r["title"].lower()),  # titres seuls, pour la restauration (portail)
+        # blasons de maison deposes dans src/assets/blasons/<maison>.png|webp|gif|svg (cartes du corps enseignant)
+        "blasons": {f.stem.lower(): f.name for f in sorted((ROOT / "src" / "assets" / "blasons").glob("*"))
+                    if f.suffix.lower() in (".png", ".webp", ".gif", ".svg", ".jpg")} if (ROOT / "src" / "assets" / "blasons").is_dir() else {},
     }
     rules = json.loads((ROOT / "content" / "reglement.json").read_text(encoding="utf-8"))
 

@@ -86,6 +86,8 @@
   }
   // Embleme de maison (bouclier 24x28) : flamme, patte, plume, serpent ; etoile sinon.
   function emblem(house, x, y) {
+    var B = (fp() && fp().data && fp().data.blasons) || {}, key = house === CORPS ? "corps" : String(house || "ecole").toLowerCase(), img = B[key] || (!house && B.ecole);
+    if (img) return '<image href="assets/blasons/' + esc(img) + '" x="' + (x - 7) + '" y="' + (y - 6) + '" width="38" height="38" preserveAspectRatio="xMidYMid meet"/>';
     var s = { Gryffondor: '<path d="M12 4 C16 10 18 13 17 17 C16 21 14 23 12 23 C9 23 7 21 7 17 C7 14 9 12 10 9 C11 12 12 13 13 13 C13 10 12 7 12 4Z" class="pf-esym"/>',
       Poufsouffle: '<g class="pf-esym"><ellipse cx="12" cy="17" rx="4.6" ry="3.8"/><circle cx="6.6" cy="11.4" r="2"/><circle cx="10" cy="8.2" r="2"/><circle cx="14" cy="8.2" r="2"/><circle cx="17.4" cy="11.4" r="2"/></g>',
       Serdaigle: '<path d="M18 4 C9 8 7 15 8 22 L10 22 C10 16 12 10 18 4Z" class="pf-esym"/><path d="M8 24 L16 8" stroke="#f3e6c8" stroke-width=".9"/>',

@@ -1,0 +1,6 @@
+Blasons des maisons pour les cartes du corps enseignant.
+Deposer ici une image par maison (fond transparent, carree de preference, 256 px suffisent) :
+  serpentard.png  gryffondor.png  poufsouffle.png  serdaigle.png
+  corps.png  (facultatif : cartes "Corps enseignant")
+  ecole.png  (facultatif : cartes sans maison)
+Formats acceptes : .png .webp .gif .svg .jpg. Sans fichier, la carte garde le petit blason dessine.
