@@ -1,30 +1,35 @@
 /* Themes de couleur (tous sombres). "Nuit" = palette par defaut (style.css). */
 
 :root[data-palette="mangemort"] {
+  --creme: #7a7c58; /* papier teinte selon le theme */
   --bg: #060807; --bg-glow: rgba(40, 170, 90, .16); --panel: #0e1411; --panel-2: #131d17;
   --side: #040605; --side-2: #0a100c; --side-ink: #d5e4d9; --ink: #e1ebe4; --muted: #8aa192;
   --gold: #3fbf6f; --gold-2: #5fe08c; --gold-hi: #b8ffd0; --line: #22372a; --accent: #6ee09a;
   --code: #111d16; --glow: rgba(80, 230, 140, .24); --dust: 120,255,170; --side-line: rgba(95, 224, 140, .4);
 }
 :root[data-palette="gryffondor"] {
+  --creme: #a6825d; /* papier teinte selon le theme */
   --bg: #120607; --bg-glow: rgba(200, 50, 35, .26); --panel: #210e0d; --panel-2: #2b1311;
   --side: #0e0404; --side-2: #1c0908; --side-ink: #f1dcc0; --ink: #f3e3cd; --muted: #c49a86;
   --gold: #d4a43a; --gold-2: #f0c35a; --gold-hi: #ffe39a; --line: #5a2820; --accent: #f0b64a;
   --code: #2d1411; --glow: rgba(240, 180, 70, .28); --dust: 255,205,120; --side-line: rgba(240, 195, 90, .45);
 }
 :root[data-palette="serpentard"] {
+  --creme: #81857a; /* papier teinte selon le theme */
   --bg: #050e08; --bg-glow: rgba(30, 130, 70, .22); --panel: #0e1c13; --panel-2: #122519;
   --side: #030a05; --side-2: #09150c; --side-ink: #dde6e1; --ink: #e5ece8; --muted: #98ad9f;
   --gold: #aeb8be; --gold-2: #d6dee3; --gold-hi: #ffffff; --line: #284232; --accent: #cfd9de;
   --code: #112319; --glow: rgba(200, 220, 228, .22); --dust: 215,232,238; --side-line: rgba(214, 222, 227, .38);
 }
 :root[data-palette="serdaigle"] {
+  --creme: #888273; /* papier teinte selon le theme */
   --bg: #060a17; --bg-glow: rgba(55, 85, 200, .26); --panel: #10192e; --panel-2: #152039;
   --side: #040713; --side-2: #0a1125; --side-ink: #e1e2ec; --ink: #e8e9f1; --muted: #a0a7c3;
   --gold: #b8834a; --gold-2: #d9a066; --gold-hi: #f4cc98; --line: #2b3961; --accent: #e3ab6c;
   --code: #16203b; --glow: rgba(217, 160, 102, .26); --dust: 235,190,140; --side-line: rgba(217, 160, 102, .42);
 }
 :root[data-palette="poufsouffle"] {
+  --creme: #9a8449; /* papier teinte selon le theme */
   --bg: #0a0905; --bg-glow: rgba(230, 185, 35, .18); --panel: #17150c; --panel-2: #1f1c0f;
   --side: #070603; --side-2: #121009; --side-ink: #f1e7c8; --ink: #f2ead1; --muted: #b6aa82;
   --gold: #e0b12a; --gold-2: #f6cf45; --gold-hi: #ffe98a; --line: #453d1d; --accent: #f6cf45;
