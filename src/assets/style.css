@@ -298,7 +298,6 @@ kbd { font: 11px Cinzel, serif; opacity: .65; margin-left: 4px; }
   .hero.left h1, .lesson-head h1 { font-size: 28px; }
   .pager { grid-template-columns: 1fr; }
 }
-@media (prefers-reduced-motion: reduce) { *:not(.mm, .mm *) { animation: none !important; transition: none !important; } }
 
 /* ---------- Reglement en texte ---------- */
 .rules-toc { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: -6px 0 26px; }
@@ -686,7 +685,6 @@ ellipse.pf-rib { stroke: #10140f; }
 .pf-btxt p.pf-long { font-size: 9.5px; line-height: 1.2; }
 .pf-btxt .pf-subj { font: 700 7.5px Cinzel, serif; letter-spacing: .1em; text-transform: uppercase; color: #e6c97a; }
 .pf-orn { width: 60%; height: 1px; flex: none; background: linear-gradient(90deg, transparent, #a9802f, transparent); }
-@media (prefers-reduced-motion: reduce) { .pf-star { animation: none; } .pf-inner { transition: none; } }
 
 .pf-pop { display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 6px; }
 .pf-pop .pt-help { margin: 0; }

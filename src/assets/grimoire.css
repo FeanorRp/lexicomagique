@@ -220,11 +220,6 @@
 .sidebar { z-index: 3; }
 @media (max-width: 860px) { .sidebar { z-index: 30; } }
 
-@media (prefers-reduced-motion: reduce) {
-  .hero-logo, .grimoire::after, .page.right, .page.right .md > *, .ribbon, .book.nudge { animation: none !important; }
-  #dust { display: none; }
-}
-
 /* ---------- Ajustements ---------- */
 .shelf > * { min-width: 0; }
 .books { min-width: 0; overflow: visible; }

@@ -1,7 +1,6 @@
-// Animations : poussiere doree + livres qui bougent. Desactive si "reduire les animations".
+// Animations : poussiere doree + livres qui bougent (toujours actives, choix du proprietaire du site).
 (function () {
   "use strict";
-  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   // Poussiere doree : quelques particules qui montent lentement en scintillant.
   var c = document.createElement("canvas");
