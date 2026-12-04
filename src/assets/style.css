@@ -650,11 +650,12 @@ mark.hl { background: rgba(212, 176, 98, .35); color: inherit; padding: 0 1px; }
 .pf-med .pf-sil { padding: 16% 20% 0; }
 .pf-sil { width: 100%; height: 100%; fill: rgba(60, 40, 20, .55); }
 
-.pf-card { --pf1: #6a3fa8; --pf2: #2a1450; width: 260px; height: 246px; perspective: 1000px; cursor: pointer; outline: none; position: relative; }
-.pf-card.pf-gryffondor { --pf1: #9a2c24; --pf2: #3d0c0a; }
-.pf-card.pf-poufsouffle { --pf1: #b08a22; --pf2: #4a3306; }
-.pf-card.pf-serdaigle { --pf1: #2f5596; --pf2: #0e1a36; }
-.pf-card.pf-serpentard { --pf1: #2e7a50; --pf2: #0b2616; }
+.pf-card { --pfb: #7d2fc8; --pff: #26338f; --pfa: #4fa98d; --pfe: #1f5a3a; width: 260px; height: 246px; perspective: 1000px; cursor: pointer; outline: none; position: relative; }
+.pf-card.pf-gryffondor { --pfb: #8e1f1f; --pff: #3a0e0c; --pfa: #e2b24a; --pfe: #7a1d1d; }
+.pf-card.pf-poufsouffle { --pfb: #2b2418; --pff: #6b500f; --pfa: #ecc642; --pfe: #2b2418; }
+.pf-card.pf-serdaigle { --pfb: #1f4389; --pff: #0f1c40; --pfa: #b9824b; --pfe: #1f3b6e; }
+.pf-card.pf-corps { --pfb: #5a2e86; --pff: #1a1024; --pfa: #e2b24a; --pfe: #3a2458; }
+.pf-card.pf-serpentard { --pfb: #1c6440; --pff: #0c2a1c; --pfa: #5aa88a; --pfe: #1f5a3a; }
 .pf-inner { position: relative; width: 100%; height: 100%; transition: transform .7s cubic-bezier(.3, .7, .3, 1); transform-style: preserve-3d; }
 .pf-card:hover .pf-inner { transform: translateY(-4px); }
 .pf-card.flip .pf-inner { transform: rotateY(180deg); }
@@ -662,20 +663,27 @@ mark.hl { background: rgba(212, 176, 98, .35); color: inherit; padding: 0 1px; }
 .pf-back { transform: rotateY(180deg); }
 .pf-cbg, .pf-cfr { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pf-cfr { pointer-events: none; }
-.pf-star { fill: #f6dc84; animation: pfTwinkle 3s ease-in-out infinite; }
+.pf-band { fill: var(--pfb); }
+.pf-field { fill: var(--pff); }
+.pf-rib { fill: var(--pfa); stroke: var(--pfa); }
+ellipse.pf-rib { stroke: #10140f; }
+.pf-eshield { fill: var(--pfe); }
+.pf-esym { fill: #f3e6c8; }
+.pf-num { font: 700 13px Georgia, "EB Garamond", serif; fill: #fbeed0; }
+.pf-star { fill: #ffd83a; stroke: #a8760f; stroke-width: .5; animation: pfTwinkle 3s ease-in-out infinite; }
 @keyframes pfTwinkle { 50% { opacity: .35; } }
-.pf-portrait { position: absolute; left: 80px; top: 60px; width: 100px; height: 158px; overflow: hidden; background: radial-gradient(circle at 50% 35%, #e9d9b4, #b49a6c);
-  clip-path: path("M0 158 V52 Q0 16 50 0 Q100 16 100 52 V158 Z"); }
+.pf-portrait { position: absolute; left: 64px; top: 36px; width: 132px; height: 172px; overflow: hidden; background: radial-gradient(circle at 50% 35%, #e9d9b4, #b49a6c);
+  clip-path: path("M0 172 V76 C0 48 28 38 46 26 C59 17 64 10 66 0 C68 10 73 17 86 26 C104 38 132 48 132 76 V172 Z"); }
 .pf-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.pf-portrait .pf-sil { padding: 40px 18px 0; }
-.pf-cname { font: 700 12.5px Cinzel, serif; fill: #2a1a0c; }
-.pf-btxt { position: absolute; left: 40px; right: 40px; top: 62px; bottom: 16px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #2d1f14; text-align: center; }
+.pf-portrait .pf-sil { padding: 50px 30px 0; }
+.pf-cname { font: 700 12.5px Cinzel, serif; fill: #f3e6c8; letter-spacing: .04em; }
+.pf-btxt { position: absolute; left: 76px; right: 76px; top: 84px; bottom: 42px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #f6ecd2; text-align: center; }
 .pf-btxt strong { font: 700 14px/1.12 Cinzel, serif; padding: 0 10px; max-width: 100%; overflow-wrap: anywhere; }
-.pf-btxt em { font: italic 12px/1.15 "EB Garamond", serif; color: #6c553d; }
-.pf-btxt p { margin: 0; font: 12.5px/1.3 "EB Garamond", serif; overflow-y: auto; flex: 1; min-height: 0; width: 100%; padding: 0 12px; box-sizing: border-box; scrollbar-width: thin; scrollbar-color: #a9802f transparent; }
-.pf-btxt p.pf-mid { font-size: 11.5px; }
-.pf-btxt p.pf-long { font-size: 10.5px; line-height: 1.25; }
-.pf-btxt .pf-subj { font: 700 9px Cinzel, serif; letter-spacing: .12em; text-transform: uppercase; color: #6a3a1a; }
+.pf-btxt em { font: italic 11px/1.15 "EB Garamond", serif; color: #e6c97a; }
+.pf-btxt p { margin: 0; flex: 0 1 auto; font-weight: 700; font: 700 11.5px/1.25 "EB Garamond", serif; overflow-y: auto; min-height: 0; width: 100%; padding: 0 4px; box-sizing: border-box; scrollbar-width: thin; scrollbar-color: #a9802f transparent; }
+.pf-btxt p.pf-mid { font-size: 10.5px; }
+.pf-btxt p.pf-long { font-size: 9.5px; line-height: 1.2; }
+.pf-btxt .pf-subj { font: 700 7.5px Cinzel, serif; letter-spacing: .1em; text-transform: uppercase; color: #e6c97a; }
 .pf-orn { width: 60%; height: 1px; flex: none; background: linear-gradient(90deg, transparent, #a9802f, transparent); }
 @media (prefers-reduced-motion: reduce) { .pf-star { animation: none; } .pf-inner { transition: none; } }
 
@@ -708,7 +716,6 @@ mark.hl { background: rgba(212, 176, 98, .35); color: inherit; padding: 0 1px; }
 /* Corps enseignant : les quatre maisons */
 .pf-med.pf-corps { border: 4px solid transparent; box-shadow: 0 5px 12px rgba(0, 0, 0, .55);
   background: radial-gradient(circle at 50% 35%, #e9d9b4, #b49a6c) padding-box, conic-gradient(#9a2c24 0 25%, #2f5596 0 50%, #b08a22 0 75%, #2e7a50 0) border-box; }
-.pf-card.pf-corps { --pf1: #3a2650; --pf2: #1a1024; }
 .gz .gz-deco { border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 8px; }
 .gz .gz-deco strong { width: 100%; font: 700 13px Cinzel, serif; }
 .gz .gz-deco strong[data-deco-pick] { cursor: pointer; }
