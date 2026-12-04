@@ -679,6 +679,7 @@ ellipse.pf-rib { stroke: #10140f; }
 .pf-cname { font: 700 12.5px Cinzel, serif; fill: #f3e6c8; letter-spacing: .04em; }
 .pf-btxt { position: absolute; left: 76px; right: 76px; top: 84px; bottom: 42px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #f6ecd2; text-align: center; }
 .pf-btxt strong { font: 700 14px/1.12 Cinzel, serif; padding: 0 10px; max-width: 100%; overflow-wrap: anywhere; }
+.pf-btxt.pf-crest { top: 94px; }
 .pf-btxt em { font: italic 11px/1.15 "EB Garamond", serif; color: #e6c97a; }
 .pf-btxt p { margin: 0; flex: 0 1 auto; font-weight: 700; font: 700 11.5px/1.25 "EB Garamond", serif; overflow-y: auto; min-height: 0; width: 100%; padding: 0 4px; box-sizing: border-box; scrollbar-width: thin; scrollbar-color: #a9802f transparent; }
 .pf-btxt p.pf-mid { font-size: 10.5px; }

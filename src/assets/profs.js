@@ -85,9 +85,10 @@
     return '<polygon class="pf-star" points="' + p.join(" ") + '"/>';
   }
   // Embleme de maison (bouclier 24x28) : flamme, patte, plume, serpent ; etoile sinon.
+  function crestImg(house) { var B = (fp() && fp().data && fp().data.blasons) || {}; return B[house === CORPS ? "corps" : String(house || "ecole").toLowerCase()] || ""; }
   function emblem(house, x, y) {
-    var B = (fp() && fp().data && fp().data.blasons) || {}, key = house === CORPS ? "corps" : String(house || "ecole").toLowerCase(), img = B[key] || (!house && B.ecole);
-    if (img) return '<image href="assets/blasons/' + esc(img) + '" x="' + (x - 7) + '" y="' + (y - 6) + '" width="38" height="38" preserveAspectRatio="xMidYMid meet"/>';
+    var img = crestImg(house);
+    if (img) return '<image href="assets/blasons/' + esc(img) + '" x="' + (x - 12) + '" y="' + (y - 13) + '" width="48" height="54" preserveAspectRatio="xMidYMid meet"/>';
     var s = { Gryffondor: '<path d="M12 4 C16 10 18 13 17 17 C16 21 14 23 12 23 C9 23 7 21 7 17 C7 14 9 12 10 9 C11 12 12 13 13 13 C13 10 12 7 12 4Z" class="pf-esym"/>',
       Poufsouffle: '<g class="pf-esym"><ellipse cx="12" cy="17" rx="4.6" ry="3.8"/><circle cx="6.6" cy="11.4" r="2"/><circle cx="10" cy="8.2" r="2"/><circle cx="14" cy="8.2" r="2"/><circle cx="17.4" cy="11.4" r="2"/></g>',
       Serdaigle: '<path d="M18 4 C9 8 7 15 8 22 L10 22 C10 16 12 10 18 4Z" class="pf-esym"/><path d="M8 24 L16 8" stroke="#f3e6c8" stroke-width=".9"/>',
@@ -143,7 +144,7 @@
     return '<div class="pf-card' + h + '" tabindex="0" title="Cliquer pour retourner la carte"><div class="pf-inner">' +
       '<div class="pf-face pf-front">' + cardBg(p) +
       '<div class="pf-portrait">' + (p.portrait ? '<img src="' + esc(p.portrait) + '" alt="">' : SIL) + "</div>" + cardFrame(p, false) + "</div>" +
-      '<div class="pf-face pf-back">' + cardBg(p) + '<div class="pf-btxt">' +
+      '<div class="pf-face pf-back">' + cardBg(p) + '<div class="pf-btxt' + (crestImg(p.house) ? " pf-crest" : "") + '">' +
       (p.title ? "<em>" + String(p.title).split(TSEP).map(esc).join("<br>") + "</em>" : "") +
       "<p" + (bio.length > 320 ? ' class="pf-long"' : bio.length > 180 ? ' class="pf-mid"' : "") + ">" + (esc(bio) || '<span class="empty">Pas encore de biographie.</span>').replace(/\n/g, "<br>") + "</p>" +
       '<div class="pf-subj">' + esc(p.subject) + (p.house && String(p.subject || "").indexOf(p.house) < 0 ? " · " + esc(p.house) : "") + "</div></div>" + cardFrame(p, true) + "</div></div></div>";
