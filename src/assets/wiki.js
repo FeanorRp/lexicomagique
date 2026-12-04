@@ -1,4 +1,4 @@
-// Feanor Prp - recherche dans les wikis (onglet "Wikis" de la recherche Ctrl+K).
+// Lexico Magique - recherche dans les wikis (onglet "Wikis" de la recherche Ctrl+K).
 // Les wikis sont interroges directement depuis le navigateur (ils l'autorisent) ; les titres anglais
 // sont traduits automatiquement (MyMemory). Wizarding World ne le permet pas : lien vers sa recherche.
 (function () {

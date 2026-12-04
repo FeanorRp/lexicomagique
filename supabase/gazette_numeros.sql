@@ -1,4 +1,4 @@
--- Feanor Prp : numeros de Gazette partages (a coller une fois dans Supabase > SQL Editor > Run, apres gazette.sql).
+-- Lexico Magique : numeros de Gazette partages (a coller une fois dans Supabase > SQL Editor > Run, apres gazette.sql).
 --  * Un compteur par journal (la Gazette du Sorcier, ses deux styles partagent le meme).
 --  * L'atelier lit le dernier numero pour proposer le suivant, et le reserve au telechargement.
 --  * Accessible avec le mot de passe Gazette, le code professeur ou le mot de passe du Ministere.

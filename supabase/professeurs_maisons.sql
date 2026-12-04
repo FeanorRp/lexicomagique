@@ -1,4 +1,4 @@
--- Feanor Prp : ajoute la maison "Corps enseignant" (carte aux couleurs des 4 maisons).
+-- Lexico Magique : ajoute la maison "Corps enseignant" (carte aux couleurs des 4 maisons).
 -- A coller une fois dans Supabase > SQL Editor > Run (apres professeurs.sql).
 
 create or replace function public.fp_profs_save(p_name text, p_password text, p_id bigint, p_subject text, p_pname text,

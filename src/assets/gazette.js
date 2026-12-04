@@ -1,4 +1,4 @@
-// Feanor Prp - Atelier Gazette (#/atelier) : creation d'une page de journal a poster sur Discord.
+// Lexico Magique - Atelier Gazette (#/atelier) : creation d'une page de journal a poster sur Discord.
 // Tout se passe dans le navigateur : les images ne sont envoyees nulle part.
 // Rendu sur <canvas> (memes fonctions pour l'apercu et l'export), export PNG ou GIF anime
 // (encodeur GIF maison : palette par coupe mediane, seules les zones animees sont reecrites).

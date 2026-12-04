@@ -1,4 +1,4 @@
--- Feanor Prp : debloquer les connexions apres "Trop de tentatives".
+-- Lexico Magique : debloquer les connexions apres "Trop de tentatives".
 -- A coller dans Supabase > SQL Editor, puis Run.
 
 -- 1. Voir qui s'est trompe dans les 15 dernieres minutes (par adresse IP et par type de code).

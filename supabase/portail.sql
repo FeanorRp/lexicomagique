@@ -1,4 +1,4 @@
--- Feanor Prp : portail (a coller une fois dans Supabase > SQL Editor > Run, apres setup.sql).
+-- Lexico Magique : portail (a coller une fois dans Supabase > SQL Editor > Run, apres setup.sql).
 --  * Professeurs : code professeur (l'ancien "code staff") -> sommaire des suggestions en lecture + proposer.
 --  * Staff : nom + mot de passe admin commun -> accepter / refuser. Le nom saisi est enregistre a chaque decision.
 

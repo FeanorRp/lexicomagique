@@ -1,4 +1,4 @@
-// Feanor Prp - parchemin plie de l'ecran de connexion : clic -> les deux volets se deplient et revelent le portail.
+// Lexico Magique - parchemin plie de l'ecran de connexion : clic -> les deux volets se deplient et revelent le portail.
 // Dessin a l'encre original (chateau, couloirs, empreintes), genere en SVG.
 (function () {
   "use strict";
@@ -17,7 +17,7 @@
     s += '<defs><filter id="mmBlot" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="3" seed="4"/>' +
       '<feDisplacementMap in="SourceGraphic" scale="9"/><feGaussianBlur stdDeviation=".5"/></filter></defs>';
     s += '<g fill="#7a2c14" opacity=".55" filter="url(#mmBlot)" style="mix-blend-mode:multiply">' + blot + "</g>";
-    s += '<path d="M120 372 H220" class="mm-thin"/><text x="170" y="388" class="mm-caps">LES ARCHIVES</text><text x="170" y="402" class="mm-hand mm-c" style="font-size:12px">de Feanor Prp</text>';
+    s += '<path d="M120 372 H220" class="mm-thin"/><text x="170" y="388" class="mm-caps">LES ARCHIVES</text><text x="170" y="402" class="mm-hand mm-c" style="font-size:12px">de Lexico Magique</text>';
     s += '<text x="300" y="424" class="mm-hand mm-hand-s mm-hint" text-anchor="end">Touche le parchemin</text>';
     s += steps(178, 436, 4, 90);
     return s + "</svg>";

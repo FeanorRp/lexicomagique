@@ -1,4 +1,4 @@
-// Feanor Prp - suggestions du staff (sans compte) et page d'administration #/suggestions.
+// Lexico Magique - suggestions du staff (sans compte) et page d'administration #/suggestions.
 // Les envois passent par des fonctions Supabase qui verifient le code staff / le mot de passe admin
 // cote serveur. Adresse et cle publique du projet Supabase : assets/config.js.
 (function () {
@@ -395,7 +395,7 @@
 
   function portal(main) {
     var ses = session();
-    var head = '<div class="wrap"><div class="hero">' + (ses ? "<h1>Portail</h1>" : '<img class="hero-logo" src="assets/logo.webp" alt="Feanor Prp">') +
+    var head = '<div class="wrap"><div class="hero">' + (ses ? "<h1>Portail</h1>" : '<img class="hero-logo" src="assets/logo.webp" alt="Lexico Magique">') +
       "<p>" + (ses ? "Espace des professeurs et du Ministère de la Magie" : "Les archives sont réservées aux professeurs et au Ministère de la Magie : connecte-toi pour y accéder.") +
       '</p><div class="ornament"></div></div>';
     if (!ses) return login(main, head);

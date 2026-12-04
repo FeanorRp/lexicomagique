@@ -1,4 +1,4 @@
--- Feanor Prp : propositions de NOUVEAUX cours (a coller une fois dans Supabase > SQL Editor > Run,
+-- Lexico Magique : propositions de NOUVEAUX cours (a coller une fois dans Supabase > SQL Editor > Run,
 -- apres setup.sql et portail.sql).
 --  * kind = 'nouveau' : content = JSON {title, subject, year, summary, body}, target = nom du fichier.
 --  * A l'acceptation, le fichier content/cours/<target>.md est CREE ; refuse s'il existe deja.

@@ -1,4 +1,4 @@
-// Feanor Prp - Corps enseignant (#/professeurs) : tapisserie, arbre centre, un medaillon par professeur.
+// Lexico Magique - Corps enseignant (#/professeurs) : tapisserie, arbre centre, un medaillon par professeur.
 // Clic sur un medaillon : carte de sorcier (retournable, biographie au dos).
 // Lecture : professeurs et Ministere. Ajout / modification / suppression : Ministere uniquement (verifie par le serveur).
 // Portraits : image fixe (JPEG) ou GIF anime (recadre et reencode en petit GIF).
@@ -355,7 +355,7 @@
     var ses = S() && S().session();
     var staff = ses && ses.role === "staff";
     main.innerHTML = '<div class="wrap wide pf"><div class="crumbs"><a href="#/">Portail</a> &rsaquo; Corps enseignant</div>' +
-      '<div class="hero"><h1>Corps enseignant</h1><p>L\'arbre des professeurs de Feanor Prp. Clique sur un médaillon pour voir sa carte.</p><div class="ornament"></div></div>' +
+      '<div class="hero"><h1>Corps enseignant</h1><p>L\'arbre des professeurs de Lexico Magique. Clique sur un médaillon pour voir sa carte.</p><div class="ornament"></div></div>' +
       (staff ? '<div class="pf-bar"><button type="button" class="pt-enter-btn pf-addbtn" data-add>+ Ajouter un professeur</button>' +
         '<span class="pt-help">Ministère de la Magie : clique sur un médaillon puis sur <em>Modifier</em>.</span></div>' : "") +
       '<div class="pf-toolbar"><input type="search" class="pf-search" placeholder="Rechercher un professeur, une discipline, un titre..." aria-label="Rechercher un professeur">' +

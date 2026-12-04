@@ -1,6 +1,6 @@
-# Feanor Prp - Les Archives
+# Lexico Magique - Les Archives
 
-Site des cours de l'école de Feanor Prp : https://feanorrp.github.io/feanorprp/
+Site des cours de l'école de Lexico Magique : https://feanorrp.github.io/feanorprp/
 
 ## Organisation
 

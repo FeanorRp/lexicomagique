@@ -141,7 +141,7 @@
 
   function home() {
     nav("home");
-    var h = '<div class="wrap wide"><div class="hero"><img class="hero-logo" src="assets/logo.webp" alt="Feanor Prp"><p>La salle des archives</p><div class="ornament"></div></div>';
+    var h = '<div class="wrap wide"><div class="hero"><img class="hero-logo" src="assets/logo.webp" alt="Lexico Magique"><p>La salle des archives</p><div class="ornament"></div></div>';
     h += '<div class="library">';
     A.subjects.forEach(function (s, si) {
       var base = LEATHER[si % LEATHER.length];

@@ -1,4 +1,4 @@
--- Feanor Prp : l'Atelier Gazette n'est plus ouvert aux professeurs (a coller une fois dans Supabase > SQL Editor > Run,
+-- Lexico Magique : l'Atelier Gazette n'est plus ouvert aux professeurs (a coller une fois dans Supabase > SQL Editor > Run,
 -- apres gazette_numeros.sql). Seuls le mot de passe Gazette et le Ministere de la Magie gardent l'acces aux numeros.
 
 create or replace function public.fp_gazette_number(p_role text, p_name text, p_secret text, p_journal text,

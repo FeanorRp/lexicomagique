@@ -1,4 +1,4 @@
--- Feanor Prp : cartes "a definir" pour remplir le Corps enseignant (a coller une fois dans Supabase > SQL Editor > Run).
+-- Lexico Magique : cartes "a definir" pour remplir le Corps enseignant (a coller une fois dans Supabase > SQL Editor > Run).
 -- Cree : 3 cartes a la Direction, 2 par discipline, et par maison 1 directeur de maison, 2 prefets, 4 delegues.
 -- Toutes sans image, nom "A definir" : il suffit ensuite de les modifier sur le site (Ministere > Modifier).
 -- Relancer le fichier ne cree pas de doublons (les cartes "a definir" deja presentes sont d'abord supprimees).

@@ -1,4 +1,4 @@
--- Feanor Prp : acces "Gazette" (a coller une fois dans Supabase > SQL Editor > Run, apres ameliorations.sql).
+-- Lexico Magique : acces "Gazette" (a coller une fois dans Supabase > SQL Editor > Run, apres ameliorations.sql).
 --  * Troisieme connexion au portail : mot de passe Gazette -> uniquement l'Atelier Gazette.
 --  * Le mot de passe Gazette se definit dans le portail (staff > Gestion > Codes d'acces).
 

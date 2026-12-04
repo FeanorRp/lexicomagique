@@ -1,4 +1,4 @@
--- Feanor Prp : branches Vol et Surveillants, plus de titre Assistant / Stagiaire.
+-- Lexico Magique : branches Vol et Surveillants, plus de titre Assistant / Stagiaire.
 -- A coller une fois dans Supabase > SQL Editor > Run.
 
 -- Les cartes "A definir" qui portaient le titre Assistant deviennent "Professeur".

@@ -1,4 +1,4 @@
--- Feanor Prp : publier une Gazette dans le jeu (a coller une fois dans Supabase > SQL Editor > Run,
+-- Lexico Magique : publier une Gazette dans le jeu (a coller une fois dans Supabase > SQL Editor > Run,
 -- apres gazette_numeros.sql).
 --  * L'Atelier envoie le GIF (ou PNG) de la gazette ; la fonction l'ecrit dans le depot GitHub
 --    (content/gazette/<date>-<journal>.gif) et ajoute l'edition en tete de content/gazette/editions.json.

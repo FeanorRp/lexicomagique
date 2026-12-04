@@ -1,4 +1,4 @@
--- Feanor Prp : retrait d'un cours par le staff (a coller une fois dans Supabase > SQL Editor > Run,
+-- Lexico Magique : retrait d'un cours par le staff (a coller une fois dans Supabase > SQL Editor > Run,
 -- apres setup.sql, portail.sql et nouveaux_cours.sql).
 --  * Le fichier n'est PAS supprime : son en-tete recoit "retire: true" et le site ne l'affiche plus.
 --    Pour le restaurer : retirer cette ligne du fichier dans le depot GitHub.

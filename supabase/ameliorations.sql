@@ -1,4 +1,4 @@
--- Feanor Prp : ameliorations (a coller une fois dans Supabase > SQL Editor > Run,
+-- Lexico Magique : ameliorations (a coller une fois dans Supabase > SQL Editor > Run,
 -- apres setup.sql, portail.sql, nouveaux_cours.sql et retrait.sql).
 --  * Conflits : chaque suggestion garde la version de depart ; si le cours a change depuis,
 --    l'acceptation est bloquee et le staff voit les deux changements (il peut forcer).

@@ -1,4 +1,4 @@
--- Feanor Prp : corps enseignant (cartes des professeurs par discipline).
+-- Lexico Magique : corps enseignant (cartes des professeurs par discipline).
 -- A coller une fois dans Supabase > SQL Editor > Run.
 -- Lecture : professeurs (code professeur) et Ministere de la Magie. Modification : Ministere uniquement.
 

@@ -1,4 +1,4 @@
-# Reprendre le site Feanor Prp
+# Reprendre le site Lexico Magique
 
 Ce guide permet à une autre personne de prendre le site en main, sans l'aide de son créateur.
 Le site repose sur deux services gratuits :

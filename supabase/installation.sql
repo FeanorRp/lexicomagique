@@ -1,5 +1,5 @@
 -- =====================================================================================
--- FEANOR PRP : INSTALLATION COMPLETE DE LA BASE (Supabase > SQL Editor > coller tout > Run)
+-- LEXICO MAGIQUE : INSTALLATION COMPLETE DE LA BASE (Supabase > SQL Editor > coller tout > Run)
 -- Regroupe, dans l'ordre, tous les fichiers du dossier supabase/. A lancer UNE fois sur un projet neuf.
 -- Ensuite : remplir et lancer le bloc CONFIGURATION tout en bas (voir docs/REPRISE.md).
 -- Genere a partir de : setup.sql, portail.sql, nouveaux_cours.sql, retrait.sql, ameliorations.sql, gazette.sql, gazette_numeros.sql, gazette_acces.sql
@@ -9,7 +9,7 @@
 -- #####################################################################################
 -- setup.sql
 -- #####################################################################################
--- Feanor Prp : suggestions du staff (a coller une fois dans Supabase > SQL Editor > Run).
+-- Lexico Magique : suggestions du staff (a coller une fois dans Supabase > SQL Editor > Run).
 -- Rien ici ne contient de mot de passe : ils sont definis ensuite avec fp_set_codes (voir README).
 --
 -- Securite :
@@ -280,7 +280,7 @@ notify pgrst, 'reload schema';
 -- #####################################################################################
 -- portail.sql
 -- #####################################################################################
--- Feanor Prp : portail (a coller une fois dans Supabase > SQL Editor > Run, apres setup.sql).
+-- Lexico Magique : portail (a coller une fois dans Supabase > SQL Editor > Run, apres setup.sql).
 --  * Professeurs : code professeur (l'ancien "code staff") -> sommaire des suggestions en lecture + proposer.
 --  * Staff : nom + mot de passe admin commun -> accepter / refuser. Le nom saisi est enregistre a chaque decision.
 
@@ -479,7 +479,7 @@ notify pgrst, 'reload schema';
 -- #####################################################################################
 -- nouveaux_cours.sql
 -- #####################################################################################
--- Feanor Prp : propositions de NOUVEAUX cours (a coller une fois dans Supabase > SQL Editor > Run,
+-- Lexico Magique : propositions de NOUVEAUX cours (a coller une fois dans Supabase > SQL Editor > Run,
 -- apres setup.sql et portail.sql).
 --  * kind = 'nouveau' : content = JSON {title, subject, year, summary, body}, target = nom du fichier.
 --  * A l'acceptation, le fichier content/cours/<target>.md est CREE ; refuse s'il existe deja.
@@ -627,7 +627,7 @@ notify pgrst, 'reload schema';
 -- #####################################################################################
 -- retrait.sql
 -- #####################################################################################
--- Feanor Prp : retrait d'un cours par le staff (a coller une fois dans Supabase > SQL Editor > Run,
+-- Lexico Magique : retrait d'un cours par le staff (a coller une fois dans Supabase > SQL Editor > Run,
 -- apres setup.sql, portail.sql et nouveaux_cours.sql).
 --  * Le fichier n'est PAS supprime : son en-tete recoit "retire: true" et le site ne l'affiche plus.
 --    Pour le restaurer : retirer cette ligne du fichier dans le depot GitHub.
@@ -730,7 +730,7 @@ notify pgrst, 'reload schema';
 -- #####################################################################################
 -- ameliorations.sql
 -- #####################################################################################
--- Feanor Prp : ameliorations (a coller une fois dans Supabase > SQL Editor > Run,
+-- Lexico Magique : ameliorations (a coller une fois dans Supabase > SQL Editor > Run,
 -- apres setup.sql, portail.sql, nouveaux_cours.sql et retrait.sql).
 --  * Conflits : chaque suggestion garde la version de depart ; si le cours a change depuis,
 --    l'acceptation est bloquee et le staff voit les deux changements (il peut forcer).
@@ -1364,7 +1364,7 @@ notify pgrst, 'reload schema';
 -- #####################################################################################
 -- gazette.sql
 -- #####################################################################################
--- Feanor Prp : acces "Gazette" (a coller une fois dans Supabase > SQL Editor > Run, apres ameliorations.sql).
+-- Lexico Magique : acces "Gazette" (a coller une fois dans Supabase > SQL Editor > Run, apres ameliorations.sql).
 --  * Troisieme connexion au portail : mot de passe Gazette -> uniquement l'Atelier Gazette.
 --  * Le mot de passe Gazette se definit dans le portail (staff > Gestion > Codes d'acces).
 
@@ -1514,7 +1514,7 @@ notify pgrst, 'reload schema';
 -- #####################################################################################
 -- gazette_numeros.sql
 -- #####################################################################################
--- Feanor Prp : numeros de Gazette partages (a coller une fois dans Supabase > SQL Editor > Run, apres gazette.sql).
+-- Lexico Magique : numeros de Gazette partages (a coller une fois dans Supabase > SQL Editor > Run, apres gazette.sql).
 --  * Un compteur par journal (la Gazette du Sorcier, ses deux styles partagent le meme).
 --  * L'atelier lit le dernier numero pour proposer le suivant, et le reserve au telechargement.
 --  * Accessible avec le mot de passe Gazette, le code professeur ou le mot de passe du Ministere.
@@ -1587,7 +1587,7 @@ notify pgrst, 'reload schema';
 -- #####################################################################################
 -- gazette_acces.sql
 -- #####################################################################################
--- Feanor Prp : l'Atelier Gazette n'est plus ouvert aux professeurs (a coller une fois dans Supabase > SQL Editor > Run,
+-- Lexico Magique : l'Atelier Gazette n'est plus ouvert aux professeurs (a coller une fois dans Supabase > SQL Editor > Run,
 -- apres gazette_numeros.sql). Seuls le mot de passe Gazette et le Ministere de la Magie gardent l'acces aux numeros.
 
 create or replace function public.fp_gazette_number(p_role text, p_name text, p_secret text, p_journal text,

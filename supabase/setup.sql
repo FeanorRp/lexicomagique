@@ -1,4 +1,4 @@
--- Feanor Prp : suggestions du staff (a coller une fois dans Supabase > SQL Editor > Run).
+-- Lexico Magique : suggestions du staff (a coller une fois dans Supabase > SQL Editor > Run).
 -- Rien ici ne contient de mot de passe : ils sont definis ensuite avec fp_set_codes (voir README).
 --
 -- Securite :
