@@ -4,3 +4,9 @@ Deposer ici une image par maison (fond transparent, carree de preference, 256 px
   corps.png  (facultatif : cartes "Corps enseignant")
   ecole.png  (facultatif : cartes sans maison)
 Formats acceptes : .png .webp .gif .svg .jpg. Sans fichier, la carte garde le petit blason dessine.
+
+Credits (licence CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/) - Wikimedia Commons :
+  gryffondor.svg  https://commons.wikimedia.org/wiki/File:Blason_Gryffondor.svg
+  poufsouffle.svg https://commons.wikimedia.org/wiki/File:Blason_Poufsouffle.svg
+  serdaigle.svg   https://commons.wikimedia.org/wiki/File:Blason_Serdaigle.svg (auteur : Bagui)
+  serpentard.svg  https://commons.wikimedia.org/wiki/File:Blason_Serpentard.svg
