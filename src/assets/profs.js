@@ -85,9 +85,13 @@
     return '<polygon class="pf-star" points="' + p.join(" ") + '"/>';
   }
   // Embleme de maison (bouclier 24x28) : flamme, patte, plume, serpent ; etoile sinon.
-  function crestImg(house) { var B = (fp() && fp().data && fp().data.blasons) || {}; return B[house === CORPS ? "corps" : String(house || "ecole").toLowerCase()] || ""; }
-  function emblem(house, x, y) {
-    var img = crestImg(house);
+  // Blason en image : cartes de la Direction -> direction.*, sinon celui de la maison (voir assets/blasons/LISEZMOI.txt).
+  function crestImg(p) {
+    var B = (fp() && fp().data && fp().data.blasons) || {};
+    return (p.subject === DIRECTION && B.direction) || B[p.house === CORPS ? "corps" : String(p.house || "ecole").toLowerCase()] || "";
+  }
+  function emblem(p, x, y) {
+    var house = p.house || "", img = crestImg(p);
     if (img) return '<image href="assets/blasons/' + esc(img) + '" x="' + (x - 12) + '" y="' + (y - 13) + '" width="48" height="54" preserveAspectRatio="xMidYMid meet"/>';
     var s = { Gryffondor: '<path d="M12 4 C16 10 18 13 17 17 C16 21 14 23 12 23 C9 23 7 21 7 17 C7 14 9 12 10 9 C11 12 12 13 13 13 C13 10 12 7 12 4Z" class="pf-esym"/>',
       Poufsouffle: '<g class="pf-esym"><ellipse cx="12" cy="17" rx="4.6" ry="3.8"/><circle cx="6.6" cy="11.4" r="2"/><circle cx="10" cy="8.2" r="2"/><circle cx="14" cy="8.2" r="2"/><circle cx="17.4" cy="11.4" r="2"/></g>',
@@ -132,7 +136,7 @@
       '<path d="' + ARCH + '" fill="none" stroke="#5a3a0e" stroke-width="15"/><path d="' + ARCH + '" fill="none" stroke="url(#pfGold)" stroke-width="13"/>' +
       '<path d="' + ARCH + '" fill="none" stroke="#fdf8ea" stroke-width="5"/><path d="' + ARCH + '" fill="none" stroke="url(#pfGold)" stroke-width="2.2"/>' +
       ribbon(64, false, house === "Serpentard") + ribbon(196, true, house === "Serpentard") +
-      (back ? emblem(house, 118, 52) : "") +
+      (back ? emblem(p, 118, 52) : "") +
       (p.id ? '<polygon points="40,104 58,122 40,140 22,122" fill="url(#pfGold)" stroke="#5a3a0e" stroke-width=".8"/><polygon points="40,109 53,122 40,135 27,122" fill="#7a4318"/>' +
         '<text x="40" y="126.5" text-anchor="middle" class="pf-num">' + esc(p.id) + "</text>" : "") +
       '<polygon points="56,222 68,209 192,209 204,222 192,235 68,235" fill="url(#pfGold)" stroke="#5a3a0e" stroke-width=".8"/>' +
@@ -144,7 +148,7 @@
     return '<div class="pf-card' + h + '" tabindex="0" title="Cliquer pour retourner la carte"><div class="pf-inner">' +
       '<div class="pf-face pf-front">' + cardBg(p) +
       '<div class="pf-portrait">' + (p.portrait ? '<img src="' + esc(p.portrait) + '" alt="">' : SIL) + "</div>" + cardFrame(p, false) + "</div>" +
-      '<div class="pf-face pf-back">' + cardBg(p) + '<div class="pf-btxt' + (crestImg(p.house) ? " pf-crest" : "") + '">' +
+      '<div class="pf-face pf-back">' + cardBg(p) + '<div class="pf-btxt' + (crestImg(p) ? " pf-crest" : "") + '">' +
       (p.title ? "<em>" + String(p.title).split(TSEP).map(esc).join("<br>") + "</em>" : "") +
       "<p" + (bio.length > 320 ? ' class="pf-long"' : bio.length > 180 ? ' class="pf-mid"' : "") + ">" + (esc(bio) || '<span class="empty">Pas encore de biographie.</span>').replace(/\n/g, "<br>") + "</p>" +
       '<div class="pf-subj">' + esc(p.subject) + (p.house && String(p.subject || "").indexOf(p.house) < 0 ? " · " + esc(p.house) : "") + "</div></div>" + cardFrame(p, true) + "</div></div></div>";
