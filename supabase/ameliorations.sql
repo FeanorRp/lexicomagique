@@ -122,12 +122,12 @@ begin
   if token is null then
     raise exception 'Jeton GitHub absent du Vault (fp_github_token).';
   end if;
-  -- depot GitHub du site : reglage 'gh_repo' (FeanorRp/feanorprp par defaut)
-  url := 'https://api.github.com/repos/' || coalesce((select value from private.settings where key = 'gh_repo'), 'FeanorRp/feanorprp') || p_path;
+  -- depot GitHub du site : reglage 'gh_repo' (FeanorRp/lexicomagique par defaut)
+  url := 'https://api.github.com/repos/' || coalesce((select value from private.settings where key = 'gh_repo'), 'FeanorRp/lexicomagique') || p_path;
   hdrs := array[
     extensions.http_header('Authorization', 'Bearer ' || token),
     extensions.http_header('Accept', 'application/vnd.github+json'),
-    extensions.http_header('User-Agent', 'feanorprp-suggestions'),
+    extensions.http_header('User-Agent', 'lexicomagique-suggestions'),
     extensions.http_header('X-GitHub-Api-Version', '2022-11-28')];
   perform extensions.http_set_curlopt('CURLOPT_TIMEOUT_MS', '15000');
   if p_body is null then

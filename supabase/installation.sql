@@ -212,11 +212,11 @@ begin
   end if;
 
   path := case s.kind when 'cours' then 'content/cours/' || s.target || '.md' else 'content/reglement.json' end;
-  url := 'https://api.github.com/repos/FeanorRp/feanorprp/contents/' || path;
+  url := 'https://api.github.com/repos/FeanorRp/lexicomagique/contents/' || path;
   hdrs := array[
     extensions.http_header('Authorization', 'Bearer ' || token),
     extensions.http_header('Accept', 'application/vnd.github+json'),
-    extensions.http_header('User-Agent', 'feanorprp-suggestions'),
+    extensions.http_header('User-Agent', 'lexicomagique-suggestions'),
     extensions.http_header('X-GitHub-Api-Version', '2022-11-28')];
   perform extensions.http_set_curlopt('CURLOPT_TIMEOUT_MS', '15000');
 
@@ -412,11 +412,11 @@ begin
   end if;
 
   path := case s.kind when 'cours' then 'content/cours/' || s.target || '.md' else 'content/reglement.json' end;
-  url := 'https://api.github.com/repos/FeanorRp/feanorprp/contents/' || path;
+  url := 'https://api.github.com/repos/FeanorRp/lexicomagique/contents/' || path;
   hdrs := array[
     extensions.http_header('Authorization', 'Bearer ' || token),
     extensions.http_header('Accept', 'application/vnd.github+json'),
-    extensions.http_header('User-Agent', 'feanorprp-suggestions'),
+    extensions.http_header('User-Agent', 'lexicomagique-suggestions'),
     extensions.http_header('X-GitHub-Api-Version', '2022-11-28')];
   perform extensions.http_set_curlopt('CURLOPT_TIMEOUT_MS', '15000');
 
@@ -529,11 +529,11 @@ begin
   end if;
 
   path := case s.kind when 'reglement' then 'content/reglement.json' else 'content/cours/' || s.target || '.md' end;
-  url := 'https://api.github.com/repos/FeanorRp/feanorprp/contents/' || path;
+  url := 'https://api.github.com/repos/FeanorRp/lexicomagique/contents/' || path;
   hdrs := array[
     extensions.http_header('Authorization', 'Bearer ' || token),
     extensions.http_header('Accept', 'application/vnd.github+json'),
-    extensions.http_header('User-Agent', 'feanorprp-suggestions'),
+    extensions.http_header('User-Agent', 'lexicomagique-suggestions'),
     extensions.http_header('X-GitHub-Api-Version', '2022-11-28')];
   perform extensions.http_set_curlopt('CURLOPT_TIMEOUT_MS', '15000');
 
@@ -678,11 +678,11 @@ begin
   end if;
 
   path := 'content/cours/' || p_target || '.md';
-  url := 'https://api.github.com/repos/FeanorRp/feanorprp/contents/' || path;
+  url := 'https://api.github.com/repos/FeanorRp/lexicomagique/contents/' || path;
   hdrs := array[
     extensions.http_header('Authorization', 'Bearer ' || token),
     extensions.http_header('Accept', 'application/vnd.github+json'),
-    extensions.http_header('User-Agent', 'feanorprp-suggestions'),
+    extensions.http_header('User-Agent', 'lexicomagique-suggestions'),
     extensions.http_header('X-GitHub-Api-Version', '2022-11-28')];
   perform extensions.http_set_curlopt('CURLOPT_TIMEOUT_MS', '15000');
 
@@ -854,12 +854,12 @@ begin
   if token is null then
     raise exception 'Jeton GitHub absent du Vault (fp_github_token).';
   end if;
-  -- depot GitHub du site : reglage 'gh_repo' (FeanorRp/feanorprp par defaut)
-  url := 'https://api.github.com/repos/' || coalesce((select value from private.settings where key = 'gh_repo'), 'FeanorRp/feanorprp') || p_path;
+  -- depot GitHub du site : reglage 'gh_repo' (FeanorRp/lexicomagique par defaut)
+  url := 'https://api.github.com/repos/' || coalesce((select value from private.settings where key = 'gh_repo'), 'FeanorRp/lexicomagique') || p_path;
   hdrs := array[
     extensions.http_header('Authorization', 'Bearer ' || token),
     extensions.http_header('Accept', 'application/vnd.github+json'),
-    extensions.http_header('User-Agent', 'feanorprp-suggestions'),
+    extensions.http_header('User-Agent', 'lexicomagique-suggestions'),
     extensions.http_header('X-GitHub-Api-Version', '2022-11-28')];
   perform extensions.http_set_curlopt('CURLOPT_TIMEOUT_MS', '15000');
   if p_body is null then
@@ -1638,7 +1638,7 @@ notify pgrst, 'reload schema';
 -- select private.fp_set_codes('CODE_PROFESSEUR', 'MOT_DE_PASSE_DU_MINISTERE');
 --
 -- 2) Depot GitHub du site (pseudo/nom-du-depot)
--- insert into private.settings values ('gh_repo', 'PSEUDO/feanorprp') on conflict (key) do update set value = excluded.value;
+-- insert into private.settings values ('gh_repo', 'PSEUDO/lexicomagique') on conflict (key) do update set value = excluded.value;
 --
 -- 3) Jeton GitHub (fine-grained, ce depot uniquement, permission Contents : Read and write)
 -- select vault.create_secret('JETON_GITHUB_ICI', 'fp_github_token');

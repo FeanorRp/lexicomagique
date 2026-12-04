@@ -18,14 +18,14 @@ Deux façons de faire :
 ## A. Transfert (les deux personnes sont présentes)
 
 1. **Le nouveau responsable** crée un compte gratuit sur github.com et sur supabase.com.
-2. **GitHub** : l'ancien responsable ouvre le dépôt `feanorprp` > **Settings** > en bas **Transfer ownership**, puis indique le pseudo GitHub du nouveau responsable. Celui-ci accepte le transfert.
-   - L'adresse du site devient `https://PSEUDO.github.io/feanorprp/`.
+2. **GitHub** : l'ancien responsable ouvre le dépôt `lexicomagique` > **Settings** > en bas **Transfer ownership**, puis indique le pseudo GitHub du nouveau responsable. Celui-ci accepte le transfert.
+   - L'adresse du site devient `https://PSEUDO.github.io/lexicomagique/`.
    - Dans le dépôt transféré : **Settings > Pages** > Source : **GitHub Actions** (à vérifier).
 3. **Supabase** : l'ancien responsable invite le nouveau dans son organisation (**Organization > Team**), puis ouvre le projet > **Project Settings > General > Transfer project** vers l'organisation du nouveau responsable. Le nouveau responsable peut ensuite retirer l'ancien de l'équipe.
 4. **Nouveau jeton GitHub** (l'ancien appartient à l'ancien responsable) : voir l'étape B5, puis dans Supabase > **SQL Editor** :
    ```sql
    select vault.update_secret(id, 'NOUVEAU_JETON', 'fp_github_token') from vault.secrets where name = 'fp_github_token';
-   insert into private.settings values ('gh_repo', 'PSEUDO/feanorprp') on conflict (key) do update set value = excluded.value;
+   insert into private.settings values ('gh_repo', 'PSEUDO/lexicomagique') on conflict (key) do update set value = excluded.value;
    ```
 5. **Changer les codes** sur le site : onglet **Ministère de la Magie** > **Gestion > Codes d'accès** (code professeur, mot de passe du Ministère, mot de passe Gazette).
 
@@ -37,12 +37,12 @@ C'est terminé : rien d'autre ne change.
 
 ### B1. Mettre les fichiers sur GitHub
 1. Créer un compte sur github.com.
-2. **New repository** : nom `feanorprp`, **Public**, sans rien cocher. Créer.
+2. **New repository** : nom `lexicomagique`, **Public**, sans rien cocher. Créer.
 3. Sur la page du dépôt : **uploading an existing file**, glisser **tout le contenu** du dossier décompressé (y compris le dossier `.github`), puis **Commit changes**.
    - Si le dossier `.github` ne passe pas par le navigateur : installer **GitHub Desktop**, cloner le dépôt, copier les fichiers dedans, puis **Commit** et **Push**.
 4. **Settings > Pages** > Source : **GitHub Actions**.
 5. Onglet **Actions** : autoriser les workflows si GitHub le demande, puis lancer **Publier le site** (**Run workflow**).
-   Le site apparaît à l'adresse `https://PSEUDO.github.io/feanorprp/` (1 à 2 minutes).
+   Le site apparaît à l'adresse `https://PSEUDO.github.io/lexicomagique/` (1 à 2 minutes).
 
 ### B2. Créer la base Supabase
 1. Créer un compte sur supabase.com, puis **New project** (région Europe, mot de passe de base au choix, à garder pour soi).
@@ -52,10 +52,10 @@ C'est terminé : rien d'autre ne change.
 Toujours dans le SQL Editor, coller ces lignes (en remplaçant les valeurs), puis **Run** :
 ```sql
 select private.fp_set_codes('CODE_PROFESSEUR', 'MOT_DE_PASSE_DU_MINISTERE');
-insert into private.settings values ('gh_repo', 'PSEUDO/feanorprp') on conflict (key) do update set value = excluded.value;
+insert into private.settings values ('gh_repo', 'PSEUDO/lexicomagique') on conflict (key) do update set value = excluded.value;
 ```
 - Code professeur : 4 caractères minimum. Mot de passe du Ministère : 12 caractères minimum.
-- `PSEUDO/feanorprp` : le nom exact du dépôt GitHub (visible en haut de sa page).
+- `PSEUDO/lexicomagique` : le nom exact du dépôt GitHub (visible en haut de sa page).
 
 ### B4. Indiquer au site l'adresse de la base
 1. Supabase > **Project Settings > API** (ou **Data API**) : copier **Project URL** et la clé **publishable** (elle commence par `sb_publishable_`). Elle est publique, il n'y a aucun risque à la mettre dans le site.
@@ -64,7 +64,7 @@ insert into private.settings values ('gh_repo', 'PSEUDO/feanorprp') on conflict 
 
 ### B5. Le jeton GitHub (pour que « Accepter » publie les cours)
 1. GitHub > photo de profil > **Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate new token**.
-2. Nom : `feanorprp`. Expiration : 1 an (ou plus). **Repository access** : *Only select repositories* > `feanorprp`.
+2. Nom : `lexicomagique`. Expiration : 1 an (ou plus). **Repository access** : *Only select repositories* > `lexicomagique`.
 3. **Permissions > Repository permissions > Contents : Read and write**. Générer, puis copier le jeton (il ne s'affiche qu'une fois).
 4. Supabase > SQL Editor :
    ```sql

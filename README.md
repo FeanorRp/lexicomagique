@@ -1,6 +1,6 @@
 # Lexico Magique - Les Archives
 
-Site des cours de l'école de Lexico Magique : https://feanorrp.github.io/feanorprp/
+Site des cours de l'école de Lexico Magique : https://feanorrp.github.io/lexicomagique/
 
 ## Organisation
 
@@ -26,7 +26,7 @@ Site des cours de l'école de Lexico Magique : https://feanorrp.github.io/feanor
 
 ## Jeton GitHub
 
-Le jeton (fine-grained, dépôt `FeanorRp/feanorprp`, permission Contents : Read and write) a une date d'expiration,
+Le jeton (fine-grained, dépôt `FeanorRp/lexicomagique`, permission Contents : Read and write) a une date d'expiration,
 affichée dans le Portail (staff). Pour le renouveler :
 
 1. GitHub > Settings > Developer settings > Fine-grained tokens : régénérer le jeton (ou en créer un identique).
