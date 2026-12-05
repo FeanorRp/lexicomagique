@@ -20,6 +20,8 @@
     "revisions": '<path d="M4 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-7a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7z"/><path d="M7 9h3M7 12h3M14 9h3M14 12h3"/>',
     "reglement": '<path d="M7 4h11v13a3 3 0 0 1-3 3H6a2 2 0 0 1-2-2v-2h11v2a2 2 0 0 0 2 2"/><path d="M7 4a2 2 0 0 0-2 2v10M10 8h5M10 11h5"/>',
     "edt": '<rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 10h16M9 3v4M15 3v4M8 14h2M14 14h2M8 17h2"/>',
+    "prog": '<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M7.5 8l1.5 1.5L11.5 7M7.5 14l1.5 1.5 2.5-2.5M14 8.5h3M14 14.5h3"/>',
+    "parcours": '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/>',
     "_": '<path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8"/>'
   };
   function icon(slug) {
@@ -105,8 +107,11 @@
     if (!readers()) { $("#nav").innerHTML = h + '<a href="#/atelier"' + (active === "atelier" ? ' class="active"' : "") + ">" + icon("gazette") + "Atelier Gazette</a>" + '<a href="#/gazette"' + (active === "gazette" ? ' class="active"' : "") + ">" + icon("gazette") + "Anciens numéros</a>"; return; }
     h += '<a href="#/archives"' + (active === "home" ? ' class="active"' : "") + ">" + icon("_") + "Salle des archives</a>";
     h += '<a href="#/professeurs"' + (active === "profs" ? ' class="active"' : "") + ">" + icon("profs") + "Corps enseignant</a>";
+    h += '<a href="#/programme"' + (active === "prog" ? ' class="active"' : "") + ">" + icon("prog") + "Programme par année</a>";
+    h += '<a href="#/parcours"' + (active === "parcours" ? ' class="active"' : "") + ">" + icon("parcours") + "Mon parcours</a>";
     h += '<a href="#/revisions"' + (active === "revisions" ? ' class="active"' : "") + ">" + icon("revisions") + "Fiches de révision</a>";
     h += '<a href="#/sorts"' + (active === "sorts" ? ' class="active"' : "") + ">" + icon("sortilege") + "Index des sorts</a>";
+    h += '<a href="#/potions"' + (active === "potions" ? ' class="active"' : "") + ">" + icon("potions") + "Index des potions</a>";
     h += '<a href="#/emploi-du-temps"' + (active === "edt" ? ' class="active"' : "") + ">" + icon("edt") + "Emploi du temps</a>";
     h += '<a href="#/reglement"' + (active === "rules" ? ' class="active"' : "") + ">" + icon("reglement") + "Règlement</a>";
     if (role() === "staff") h += '<a href="#/atelier"' + (active === "atelier" ? ' class="active"' : "") + ">" + icon("gazette") + "Atelier Gazette</a>";
@@ -173,6 +178,8 @@
     var lus = mine("fp-lus"), favs = mine("fp-favs");
     var last = lastRead(), ll = last && A.lessons.filter(function (l) { return l.id === last.id; })[0];
     if (ll) h += '<a class="bubble resume" href="#/c/' + ll.id + '" data-resume><span class="emblem">' + icon((subj(ll.subject) || {}).slug || "_") + '</span><span class="txt"><small>Reprendre la lecture</small><strong>' + esc(ll.title) + "</strong><span>" + esc(ll.subject) + " · " + esc(yearLabel(ll.year)) + (last.p > .02 ? " · " + Math.round(last.p * 100) + " % lu" : "") + '</span></span><span class="chev">&rsaquo;</span></a>';
+    var nd = missDue().length;
+    if (nd) h += '<a class="bubble resume due" href="#/revoir"><span class="emblem">' + icon("revisions") + '</span><span class="txt"><small>Révisions du jour</small><strong>' + nd + " question" + (nd > 1 ? "s" : "") + " à revoir aujourd'hui</strong><span>Répétition espacée : les questions ratées reviennent après 1, 3 puis 7 jours</span></span><span class=\"chev\">&rsaquo;</span></a>";
     h += newsHtml();
     var favList = A.lessons.filter(function (l) { return favs[l.id]; });
     function shelfBooks(list, base) {
@@ -355,7 +362,7 @@
       '<input type="search" class="rev-search" placeholder="Rechercher un cours..." value="' + esc(revFilter) + '">';
     h += '<div class="exam-cta">' + (cur ? '<a class="exam-btn" href="#/examen/' + cur + '">Examen blanc de ' + esc(bySlug(cur).name) + " &rsaquo;</a>" : "") +
       '<a class="exam-btn" href="#/examen">Examen blanc toutes disciplines &rsaquo;</a><small>10 questions tirées au hasard dans les fiches, score sur 10.</small>' +
-      (function (n) { return n ? '<a class="exam-btn exam-miss" href="#/revoir">Questions à revoir (' + n + ") &rsaquo;</a>" : ""; })(missList().length) + "</div>";
+      (function (n, all) { return all ? '<a class="exam-btn exam-miss" href="#/revoir">' + (n ? "Questions à revoir aujourd'hui (" + n + ")" : "Questions à revoir : rien aujourd'hui") + " &rsaquo;</a>" : ""; })(missDue().length, missList().length) + "</div>";
     subs.filter(function (s) { return !cur || s.slug === cur; }).forEach(function (s) {
       var ls = A.lessons.filter(function (l) { return l.subject === s.name && l.fiche; });
       h += '<div class="year-h rev-h">' + esc(s.name) + ' <small>' + ls.length + '</small></div><div class="cards rev-cards">' +
@@ -407,35 +414,245 @@
 
   function lessonOf(id) { for (var i = 0; i < A.lessons.length; i++) if (A.lessons[i].id === id) return A.lessons[i]; return null; }
 
-  /* Questions ratees en mode quiz (fiches, examens) : fp-miss = { "<cours>#<n>": date }, retirees une fois sues. */
+  /* Questions a revoir, repetition espacee : fp-miss = { "<cours>#<n>": { b: boite 1..3, d: date de retour } }.
+     Ratee : revient le lendemain. Sue a son retour : revient 3 jours puis 7 jours plus tard, puis sort de la liste. */
+  var DAY = 86400000, BOXI = [0, 1, 3, 7];
+  function dayAt(n) { var t = new Date(); t.setHours(0, 0, 0, 0); t.setDate(t.getDate() + n); return t.getTime(); }
+  function missGet(v) { return v && typeof v === "object" ? { b: +v.b || 1, d: +v.d || 0 } : { b: 1, d: +v || 0 }; }
   function missMark(mk, on) {
     if (!mk || !/#\d+$/.test(mk)) return;
-    var o = mine("fp-miss"); if (on) o[mk] = Date.now(); else delete o[mk];
+    studyDay();
+    var o = mine("fp-miss");
+    if (on) o[mk] = { b: 1, d: dayAt(1) };
+    else if (o[mk]) {
+      var e = missGet(o[mk]); if (e.d > Date.now()) return;
+      if (e.b >= 3) delete o[mk]; else o[mk] = { b: e.b + 1, d: dayAt(BOXI[e.b + 1]) };
+    } else return;
     try { localStorage.setItem("fp-miss", JSON.stringify(o)); } catch (e) {}
   }
   function missList() {
     var o = mine("fp-miss"), out = [];
     Object.keys(o).forEach(function (k) {
-      var p = k.lastIndexOf("#"), id = k.slice(0, p), n = +k.slice(p + 1), l = lessonOf(id), q = l && l.fiche && l.fiche.q[n];
-      if (q) out.push([q[0], q[1] + " (" + l.title + ")", q[2], id, n, +o[k] || 0]);
+      var p = k.lastIndexOf("#"), id = k.slice(0, p), n = +k.slice(p + 1), l = lessonOf(id), q = l && l.fiche && l.fiche.q[n], e = missGet(o[k]);
+      if (q) out.push([q[0], q[1] + " (" + l.title + ")", q[2], id, n, e.d, e.b]);
     });
-    return out.sort(function (a, b) { return b[5] - a[5]; });
+    return out.sort(function (a, b) { return a[5] - b[5]; });
   }
-  function review() {
+  function missDue() { var now = Date.now(); return missList().filter(function (x) { return x[5] <= now; }); }
+  function review(force) {
     nav("revisions");
-    var all = missList(), qs = all.slice(0, 15).sort(function (a, b) { return (a[2] || 1) - (b[2] || 1); });
+    var all = missList(), due = missDue(), pool = force ? all : due, qs = pool.slice(0, 15).sort(function (a, b) { return (a[2] || 1) - (b[2] || 1); });
     var h = '<div class="wrap"><div class="crumbs"><a href="#/revisions">Fiches de révision</a> &rsaquo; À revoir</div>' +
-      '<div class="hero left"><h1>Questions à revoir</h1><p>Les questions ratées en mode quiz reviennent ici jusqu\'à ce que tu les saches. ' +
-      all.length + " en attente" + (all.length > qs.length ? ", " + qs.length + " par série" : "") + '.</p><div class="ornament"></div></div>';
-    h += qs.length ? reviseHtml({ id: "revoir", fiche: { s: [], q: qs } }, true) +
-      '<p class="rev-foot"><button type="button" class="print-btn" data-again>Nouvelle série</button> <button type="button" class="print-btn" data-clear>Tout effacer</button></p>'
-      : '<p class="empty">Aucune question à revoir. Lance un quiz sur une fiche ou un <a href="#/examen">examen blanc</a> : les questions ratées apparaîtront ici.</p>';
+      '<div class="hero left"><h1>Questions à revoir</h1><p>Une question ratée revient le lendemain ; si tu la sais, elle revient 3 jours puis 7 jours plus tard, puis elle sort de la liste. ' +
+      due.length + " à revoir aujourd'hui sur " + all.length + " en attente" + (pool.length > qs.length ? ", " + qs.length + " par série" : "") + '.</p><div class="ornament"></div></div>';
+    if (qs.length) h += reviseHtml({ id: "revoir", fiche: { s: [], q: qs } }, true) +
+      '<p class="rev-foot"><button type="button" class="print-btn" data-again>Nouvelle série</button> <button type="button" class="print-btn" data-clear>Tout effacer</button></p>';
+    else if (all.length) h += '<p class="empty">Rien à revoir aujourd\'hui. Prochaine série : ' + esc(fdate(new Date(all[0][5]).toISOString())) + '. <a href="#/revoir/tout">Réviser maintenant quand même</a></p>';
+    else h += '<p class="empty">Aucune question à revoir. Lance un quiz sur une fiche ou un <a href="#/examen">examen blanc</a> : les questions ratées apparaîtront ici.</p>';
     main.innerHTML = h + "</div>";
     bindRevise(main);
     var qb = main.querySelector(".quiz-best"); if (qb) qb.hidden = true;
     var qz = main.querySelector("[data-quiz]"); if (qz) qz.click();
-    var ag = main.querySelector("[data-again]"); if (ag) ag.onclick = function () { review(); window.scrollTo(0, 0); };
+    var ag = main.querySelector("[data-again]"); if (ag) ag.onclick = function () { review(force); window.scrollTo(0, 0); };
     var cl = main.querySelector("[data-clear]"); if (cl) cl.onclick = function () { if (confirm("Effacer toutes les questions à revoir ?")) { try { localStorage.removeItem("fp-miss"); } catch (e) {} review(); } };
+  }
+
+  /* Jours d'etude (cours ouvert, reponse de quiz ou carte memoire) : fp-jours = { "AAAA-MM-JJ": 1 }, 400 jours gardes. */
+  function ymd(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function studyDay() {
+    var o = mine("fp-jours"), t = today(), lim = ymd(new Date(Date.now() - 400 * DAY));
+    if (o[t]) return; o[t] = 1;
+    Object.keys(o).forEach(function (k) { if (k < lim) delete o[k]; });
+    try { localStorage.setItem("fp-jours", JSON.stringify(o)); } catch (e) {}
+  }
+  function streaks() {
+    var o = mine("fp-jours"), cur = 0, best = 0, run = 0, prev = 0;
+    Object.keys(o).sort().forEach(function (k) {
+      var t = Date.parse(k + "T12:00:00"); run = prev && Math.round((t - prev) / DAY) === 1 ? run + 1 : 1; prev = t; if (run > best) best = run;
+    });
+    var d = new Date(); d.setHours(12, 0, 0, 0);
+    if (!o[ymd(d)]) d = new Date(d.getTime() - DAY);
+    while (o[ymd(d)]) { cur++; d = new Date(d.getTime() - DAY); }
+    return { cur: cur, best: best, days: o };
+  }
+  /* Compteur de lectures (anonyme) : un appel par cours, par navigateur et par jour. */
+  function countRead(id) {
+    var t = today(), o = mine("fp-vus");
+    if (o.d !== t || !o.ids) o = { d: t, ids: {} };
+    if (o.ids[id]) return; o.ids[id] = 1;
+    try { localStorage.setItem("fp-vus", JSON.stringify(o)); } catch (e) {}
+    if (window.RWStaff && window.RWStaff.rpc) window.RWStaff.rpc("fp_read", { p_lesson: id }).catch(function () {});
+  }
+
+  /* Programme par annee : tous les cours d'une annee, discipline par discipline, avec la progression. */
+  var progYear = 0;
+  function programme(y) {
+    nav("prog");
+    var years = A.lessons.map(function (l) { return l.year; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).sort();
+    y = +y || progYear; if (years.indexOf(y) < 0) y = years[0] || 0; progYear = y;
+    var lus = mine("fp-lus"), list = A.lessons.filter(function (l) { return l.year === y; }), nlu = list.filter(function (l) { return lus[l.id]; }).length;
+    var h = '<div class="wrap"><div class="crumbs"><a href="#/archives">Archives</a> &rsaquo; Programme par année</div>' +
+      '<div class="hero"><h1>Programme de ' + esc(yearLabel(y)) + "</h1><p>Tous les cours de l'année, discipline par discipline : " + list.length + " cours.</p>" + prog(nlu, list.length) + '<div class="ornament"></div></div>' +
+      '<div class="years">' + years.map(function (v) { return '<a class="yr' + (v === y ? " on" : "") + '" href="#/programme/' + v + '">' + esc(yearLabel(v)) + "</a>"; }).join("") + "</div>";
+    A.subjects.forEach(function (s) {
+      var ls = list.filter(function (l) { return l.subject === s.name; }); if (!ls.length) return;
+      var n = ls.filter(function (l) { return lus[l.id]; }).length;
+      h += '<section class="prog-sub"><h2 class="year-h"><span class="emblem">' + icon(s.slug) + "</span>" + esc(s.name) + " <small>" + n + "/" + ls.length + ' lus</small></h2><ol class="prog-list">' + ls.map(function (l) {
+        var lu = !!lus[l.id];
+        return '<li' + (lu ? ' class="is-lu"' : "") + '><a href="#/c/' + l.id + '"><span class="prog-chk" title="' + (lu ? "Lu" : "Pas encore lu") + '">' + (lu ? "&#10003;" : "") + "</span>" + esc(l.title) + "</a>" +
+          (l.fiche ? '<a class="prog-rev" href="#/r/' + l.id + '">fiche</a>' : "") + "</li>";
+      }).join("") + "</ol></section>";
+    });
+    h += '<p class="rev-foot"><button type="button" class="print-btn" data-print>Imprimer le programme</button></p></div>';
+    main.innerHTML = h;
+    main.querySelector("[data-print]").onclick = function () { window.print(); };
+  }
+
+  /* Mon parcours : statistiques, jours d'etude, progression par discipline et badges (tout reste dans ce navigateur). */
+  function parcours() {
+    nav("parcours");
+    var lus = mine("fp-lus"), L = A.lessons, nlu = L.filter(function (l) { return lus[l.id]; }).length;
+    var tries = 0, pcs = 0, perfect = 0;
+    L.forEach(function (l) {
+      if (!l.fiche || !l.fiche.q.length) return;
+      var v = null; try { v = localStorage.getItem("fp-quiz-" + l.id); } catch (e) {}
+      if (v === null) return;
+      tries++; pcs += Math.min(1, +v / l.fiche.q.length); if (+v >= l.fiche.q.length) perfect++;
+    });
+    var st = streaks(), due = missDue().length;
+    function allRead(ls) { return ls.length > 0 && ls.every(function (l) { return lus[l.id]; }); }
+    var years = L.map(function (l) { return l.year; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+    var subDone = A.subjects.filter(function (s) { return allRead(L.filter(function (l) { return l.subject === s.name; })); }).length;
+    var yrDone = years.filter(function (y) { return allRead(L.filter(function (l) { return l.year === y; })); }).length;
+    var B = [
+      [nlu >= 1, "Premier volume", "Lire un premier cours"],
+      [nlu >= 25, "Lecteur assidu", "Lire 25 cours"],
+      [nlu >= 100, "Rat de bibliothèque", "Lire 100 cours"],
+      [allRead(L), "Gardien des archives", "Lire tous les cours"],
+      [tries >= 1, "Premier quiz", "Terminer le quiz d'une fiche"],
+      [perfect >= 1, "Sans faute", "Réussir un quiz de fiche sans erreur"],
+      [perfect >= 10, "Esprit brillant", "10 quiz de fiche sans faute"],
+      [st.best >= 3, "Régulier", "Étudier 3 jours de suite"],
+      [st.best >= 7, "Infatigable", "Étudier 7 jours de suite"],
+      [allRead(spellsData().map(function (x) { return x.l; })), "Maître des sortilèges", "Lire tous les cours de l'index des sorts"],
+      [allRead(potionsData().map(function (x) { return x.l; })), "Maître des potions", "Lire tous les cours de l'index des potions"],
+      [subDone >= 1, "Spécialiste", "Lire tous les cours d'une discipline"],
+      [yrDone >= 1, "Année validée", "Lire tous les cours d'une année"]
+    ], nb = B.filter(function (b) { return b[0]; }).length;
+    var h = '<div class="wrap"><div class="crumbs"><a href="#/archives">Archives</a> &rsaquo; Mon parcours</div>' +
+      '<div class="hero"><h1>Mon parcours</h1><p>Ta progression, gardée dans ce navigateur seulement (Sauvegarde dans le menu pour la transférer).</p><div class="ornament"></div></div>' +
+      '<div class="pc-stats">' + [
+        [nlu + " / " + L.length, "cours lus"],
+        [tries ? Math.round(pcs * 100 / tries) + " %" : "-", tries ? "score moyen sur " + tries + " fiche" + (tries > 1 ? "s" : "") : "aucun quiz de fiche"],
+        [perfect, "quiz sans faute"],
+        [st.cur + " j", "série en cours (record : " + st.best + " j)"],
+        [due, due ? '<a href="#/revoir">question' + (due > 1 ? "s" : "") + " à revoir aujourd'hui</a>" : "question à revoir aujourd'hui"]
+      ].map(function (x) { return '<div class="pc-stat"><strong>' + x[0] + "</strong><span>" + x[1] + "</span></div>"; }).join("") + "</div>";
+    var cal = "", d0 = new Date(); d0.setHours(12, 0, 0, 0);
+    for (var i = 34; i >= 0; i--) {
+      var d = new Date(d0.getTime() - i * DAY), on = !!st.days[ymd(d)];
+      cal += '<i class="' + (on ? "on" : "") + (i === 0 ? " now" : "") + '" title="' + esc(d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })) + (on ? " : étude" : "") + '"></i>';
+    }
+    h += '<h2 class="year-h">Jours d\'étude <small>35 derniers jours</small></h2><div class="pc-cal" aria-label="Jours d\'étude des 35 derniers jours">' + cal + "</div>";
+    h += '<h2 class="year-h">Par discipline <small><a href="#/programme">programme par année</a></small></h2><div class="pc-subs">' + A.subjects.map(function (s) {
+      var ls = L.filter(function (l) { return l.subject === s.name; }), n = ls.filter(function (l) { return lus[l.id]; }).length;
+      return '<a class="pc-sub" href="#/d/' + s.slug + '"><span class="emblem">' + icon(s.slug) + "</span><span><strong>" + esc(s.name) + "</strong>" + prog(n, ls.length) + "</span></a>";
+    }).join("") + "</div>";
+    h += '<h2 class="year-h">Badges <small>' + nb + " / " + B.length + '</small></h2><ul class="pc-badges">' + B.map(function (b) {
+      return '<li' + (b[0] ? ' class="on"' : "") + '><span class="pc-medal">' + (b[0] ? "&#9733;" : "&#9734;") + "</span><strong>" + esc(b[1]) + "</strong><small>" + esc(b[2]) + "</small></li>";
+    }).join("") + "</ul></div>";
+    main.innerHTML = h;
+  }
+
+  /* Cite dans : cours qui renvoient a celui-ci ([[liens]], liens #/c/, nom de sort). */
+  var citeIdx = null;
+  function citedBy(id) {
+    if (!citeIdx) {
+      citeIdx = {};
+      var rx = spellIndex(), srx = rx ? new RegExp(rx.source, "gi") : null;
+      A.lessons.forEach(function (l) {
+        var seen = {}, c = l.content || "", m;
+        function add(t) { if (t && t !== l.id && !seen[t]) { seen[t] = 1; (citeIdx[t] = citeIdx[t] || []).push(l); } }
+        var wr = /\[\[([^\]|\n]{1,100})(?:\|[^\]\n]{1,100})?\]\]/g;
+        while ((m = wr.exec(c))) { var f = findLesson(m[1]); if (f) add(f.id); }
+        var cr = /#\/c\/([a-z0-9][a-z0-9-]*)/g;
+        while ((m = cr.exec(c))) add(m[1]);
+        if (srx) { var txt = c.replace(/^#.*$/gm, ""); while ((m = srx.exec(txt))) { var x = spellMap[m[2].toLowerCase()]; if (x) add(x.l.id); } }
+      });
+    }
+    return citeIdx[id] || [];
+  }
+  function relatedHtml(l, pv, nx) {
+    var lus = mine("fp-lus"), all = citedBy(l.id), cit = all.slice(0, 8), skip = {};
+    [l, pv, nx].concat(cit).forEach(function (x) { if (x) skip[x.id] = 1; });
+    var see = A.lessons.filter(function (x) { return !skip[x.id] && x.subject === l.subject && x.year === l.year; })
+      .sort(function (a, b) { return (lus[a.id] ? 1 : 0) - (lus[b.id] ? 1 : 0); }).slice(0, 4);
+    if (!cit.length && !see.length) return "";
+    function card(x) { var s = subj(x.subject) || { slug: "_" }; return bubble("#/c/" + x.id, s.slug, x.title, x.subject + " · " + yearLabel(x.year)); }
+    return '<section class="related">' +
+      (cit.length ? '<div><h2 class="year-h">Cité dans <small>' + all.length + " cours</small></h2><div class=\"cards\">" + cit.map(card).join("") + "</div></div>" : "") +
+      (see.length ? '<div><h2 class="year-h">Voir aussi <small>même discipline, même année</small></h2><div class="cards">' + see.map(card).join("") + "</div></div>" : "") + "</section>";
+  }
+
+  /* Lecture a voix haute (synthese vocale du navigateur), bloc par bloc avec surlignage. */
+  var tts = { list: [], i: 0, u: null, on: false, paused: false };
+  var SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+  function ttsVoice() {
+    var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
+    return v.filter(function (x) { return /fr.FR/i.test(x.lang) && x.localService; })[0] || v.filter(function (x) { return /fr.FR/i.test(x.lang); })[0] || v[0] || null;
+  }
+  function ttsText(el) { var c = el.cloneNode(true); c.querySelectorAll("button").forEach(function (b) { b.remove(); }); return c.textContent.replace(/\s+/g, " ").trim(); }
+  function ttsUi() {
+    var p = main.querySelector('[data-tts="play"]'), pa = main.querySelector('[data-tts="pause"]'), st = main.querySelector('[data-tts="stop"]'); if (!p) return;
+    p.hidden = tts.on && !tts.paused; p.textContent = tts.paused ? "Reprendre" : "Écouter le cours"; pa.hidden = !tts.on || tts.paused; st.hidden = !tts.on;
+  }
+  function ttsStop() {
+    if (!window.speechSynthesis || (!tts.on && !tts.u)) return;
+    tts.on = false; tts.paused = false; tts.u = null; speechSynthesis.cancel();
+    main.querySelectorAll(".tts-on").forEach(function (e) { e.classList.remove("tts-on"); }); ttsUi();
+  }
+  function ttsSpeak() {
+    if (!tts.on) return;
+    var el = tts.list[tts.i]; if (!el || !el.isConnected) return ttsStop();
+    var t = ttsText(el); if (!t) { tts.i++; return ttsSpeak(); }
+    main.querySelectorAll(".tts-on").forEach(function (e) { e.classList.remove("tts-on"); });
+    el.classList.add("tts-on"); el.scrollIntoView({ behavior: "smooth", block: "center" });
+    var u = new SpeechSynthesisUtterance(t), v = ttsVoice(); u.lang = "fr-FR"; if (v) u.voice = v;
+    u.onend = function () { if (tts.u !== u) return; tts.i++; ttsSpeak(); };
+    u.onerror = function (e) { if (tts.u !== u || e.error === "interrupted" || e.error === "canceled") return; ttsStop(); };
+    tts.u = u; speechSynthesis.speak(u);
+  }
+  function ttsStart(from) {
+    var root = main.querySelector(".page.right .md"); if (!root) return;
+    tts.u = null; speechSynthesis.cancel();
+    tts.list = Array.prototype.filter.call(root.querySelectorAll("h2,h3,h4,p,li,blockquote,th,td"), function (e) {
+      return !e.closest(".seal-row,.print-notes,.folio") && !e.querySelector("p,li,blockquote,h2,h3,h4,table");
+    });
+    tts.i = 0; if (from) { var k = tts.list.indexOf(document.getElementById(from)); if (k >= 0) tts.i = k; }
+    tts.on = true; tts.paused = false; ttsUi(); ttsSpeak();
+  }
+
+  /* Emploi du temps -> fichier agenda .ics (un evenement hebdomadaire par creneau, heure locale). */
+  function icsDownload(list) {
+    function e(s) { return String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
+    function p2(n) { return ("0" + n).slice(-2); }
+    function stamp(d) { return d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + "T" + p2(d.getHours()) + p2(d.getMinutes()) + "00"; }
+    var now = new Date(), utc = now.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+    var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Lexico Magique//Emploi du temps//FR", "CALSCALE:GREGORIAN", "X-WR-CALNAME:Lexico Magique"];
+    list.forEach(function (r, i) {
+      var st = toMin(r.start); if (st < 0 || !(r.day >= 1 && r.day <= 7)) return;
+      var en = toMin(r.end); if (en <= st) en = st + 60;
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (r.day - (now.getDay() || 7) + 7) % 7), a = new Date(d), b = new Date(d);
+      a.setHours(0, st); b.setHours(0, en);
+      L.push("BEGIN:VEVENT", "UID:lexico-" + hash(JSON.stringify(r)) + "-" + i + "@lexicomagique", "DTSTAMP:" + utc, "DTSTART:" + stamp(a), "DTEND:" + stamp(b), "RRULE:FREQ=WEEKLY",
+        "SUMMARY:" + e(r.subject + (r.year ? " (" + yearLabel(r.year) + ")" : "")), r.room ? "LOCATION:" + e(r.room) : "",
+        "DESCRIPTION:" + e((r.prof ? "Professeur : " + r.prof + "\n" : "") + "Cours en jeu, Lexico Magique"), "END:VEVENT");
+    });
+    L.push("END:VCALENDAR");
+    var out = L.filter(Boolean).map(function (s) { var o = ""; while (s.length > 60) { o += s.slice(0, 60) + "\r\n "; s = s.slice(60); } return o + s; }).join("\r\n") + "\r\n";
+    var url = URL.createObjectURL(new Blob([out], { type: "text/calendar;charset=utf-8" })), a = document.createElement("a");
+    a.href = url; a.download = "lexico-magique-emploi-du-temps.ics"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
   }
 
   /* Index des sorts : cours contenant une ligne "**Incantation :**". */
@@ -511,6 +728,53 @@
       }
       if (frag) { frag.appendChild(document.createTextNode(s.slice(last))); t.parentNode.replaceChild(frag, t); }
     });
+  }
+
+  /* Index des potions : cours de Potions avec une section "Recette" (effet, contre-potion, ingredients). */
+  var potCache = null, potFilter = "";
+  var ING = /^\s*\d+\.\s*Ajouter\s+(?:(?:[\d.,\/]+|un|une|quelques)\s*(?:g|mg|kg|cl|ml|dl|l|litres?|gouttes?|pincées?|mesures?|cuillères?|brins?|feuilles?)?\.?\s+(?:de\s+|d['’]\s*)?)?(.+?)\s*(?:\(.*)?\.?\s*$/i;
+  function potionsData() {
+    if (potCache) return potCache;
+    potCache = [];
+    function sec(c, rx) { var m = rx.exec(c); if (!m) return ""; var rest = c.slice(m.index + m[0].length), e = rest.search(/^#{1,3}\s/m); return e >= 0 ? rest.slice(0, e) : rest; }
+    function para(t) { var p = t.split(/\n\s*\n/).map(function (x) { return x.replace(/\\\*/g, "").replace(/[*_>]/g, "").replace(/\s+/g, " ").trim(); }).filter(Boolean)[0] || ""; return p.length > 220 ? p.slice(0, 217) + "..." : p; }
+    A.lessons.forEach(function (l) {
+      var c = l.content || "", rec = sec(c, /^#{2,3}\s.*Recette.*$/im); if (!rec) return;
+      var ing = [];
+      rec.split("\n").forEach(function (ln) {
+        var m = ING.exec(ln.replace(/\\\*/g, "").replace(/\*/g, "")); if (!m) return;
+        var g = m[1].replace(/\.$/, "").trim(); g = g.charAt(0).toLowerCase() + g.slice(1);
+        if (g && ing.indexOf(g) < 0) ing.push(g);
+      });
+      potCache.push({ l: l, ut: para(sec(c, /^#{2,3}\s.*Utilit.*$/im)), an: para(sec(c, /^#{2,3}\s.*Contre-potion.*$/im)), ing: ing });
+    });
+    potCache.sort(function (a, b) { return a.l.title.localeCompare(b.l.title, "fr"); });
+    return potCache;
+  }
+  function potions() {
+    nav("potions");
+    var P = potionsData(), cnt = {}, lab = {};
+    P.forEach(function (x) { x.ing.forEach(function (g) { var k = norm(g); cnt[k] = (cnt[k] || 0) + 1; lab[k] = lab[k] || g; }); });
+    var chips = Object.keys(cnt).filter(function (k) { return cnt[k] > 1; }).sort(function (a, b) { return cnt[b] - cnt[a] || a.localeCompare(b, "fr"); }).slice(0, 40);
+    var h = '<div class="wrap"><div class="crumbs"><a href="#/archives">Archives</a> &rsaquo; Index des potions</div>' +
+      '<div class="hero"><h1>Index des potions</h1><p>' + P.length + ' potions relevées dans les cours : effet, contre-potion et ingrédients.</p><div class="ornament"></div></div>' +
+      '<input type="search" class="rev-search" placeholder="Chercher une potion, un effet, un ingrédient..." value="' + esc(potFilter) + '">' +
+      (chips.length ? '<div class="pot-chips" role="group" aria-label="Ingrédients les plus utilisés"><span>Ingrédients courants :</span>' + chips.map(function (k) { return '<button type="button" data-ing="' + esc(lab[k]) + '">' + esc(lab[k]) + " <small>" + cnt[k] + "</small></button>"; }).join("") + "</div>" : "") +
+      '<ul class="spells potions">' + P.map(function (x) {
+        return '<li data-t="' + esc(norm(x.l.title + " " + x.ut + " " + x.an + " " + x.ing.join(" "))) + '"><a href="#/c/' + x.l.id + '"><span class="emblem">' + icon("potions") + '</span><span class="sp-txt"><strong>' + esc(x.l.title) + "</strong>" +
+          (x.ut ? '<span class="sp-eff">' + esc(x.ut) + "</span>" : "") + (x.an ? '<span class="pot-an"><b>Contre-potion :</b> ' + esc(x.an) + "</span>" : "") +
+          (x.ing.length ? '<span class="pot-ing"><b>Ingrédients :</b> ' + esc(x.ing.join(", ")) + "</span>" : "") + "<small>" + esc(x.l.subject + " · " + yearLabel(x.l.year)) + "</small></span></a></li>";
+      }).join("") + '</ul><p class="empty" hidden>Aucune potion trouvée.</p></div>';
+    main.innerHTML = h;
+    var se = main.querySelector(".rev-search"), none = main.querySelector(".empty");
+    function f() {
+      potFilter = se.value; var q = norm(se.value.trim()), ws = q.split(/\s+/).filter(Boolean), n = 0;
+      main.querySelectorAll(".potions li").forEach(function (li) { var ok = ws.every(function (w) { return li.dataset.t.indexOf(w) >= 0; }); li.hidden = !ok; if (ok) n++; });
+      main.querySelectorAll("[data-ing]").forEach(function (b) { b.classList.toggle("on", !!q && norm(b.dataset.ing) === q); });
+      none.hidden = n > 0;
+    }
+    main.querySelectorAll("[data-ing]").forEach(function (b) { b.onclick = function () { se.value = b.classList.contains("on") ? "" : b.dataset.ing; f(); }; });
+    se.oninput = f; f();
   }
 
   /* Cours au hasard : de preference un cours pas encore lu (discipline et annee choisies si besoin). */
@@ -598,11 +862,12 @@
           (r.year ? " <small>" + esc(yearLabel(r.year)) + "</small>" : "") + "</td><td>" + esc(r.prof || "") + '</td><td class="tt-room">' + esc(r.room || "") + "</td></tr>";
       }).join("") + "</tbody></table></section>";
     }
-    h += '<p class="rev-foot">' + (list.length ? '<button type="button" class="print-btn" data-print>Imprimer</button> ' : "") +
+    h += '<p class="rev-foot">' + (list.length ? '<button type="button" class="print-btn" data-print>Imprimer</button> <button type="button" class="print-btn" data-ics title="Fichier .ics pour Google Agenda, Outlook, Apple Calendrier...">Ajouter à mon agenda (.ics)</button> ' : "") +
       (staff ? '<button type="button" class="print-btn" data-edit>Modifier l\'emploi du temps</button>' : "") + "</p>";
     box.innerHTML = h;
     box.querySelectorAll(".years button").forEach(function (b) { b.onclick = function () { ttYear = +b.dataset.y; ttRender(rows); }; });
     var pr = box.querySelector("[data-print]"); if (pr) pr.onclick = function () { window.print(); };
+    var ic = box.querySelector("[data-ics]"); if (ic) ic.onclick = function () { icsDownload(list); };
     var ed = box.querySelector("[data-edit]"); if (ed) ed.onclick = function () { ttEdit(rows); };
   }
   function ttEdit(rows) {
@@ -654,7 +919,8 @@
     var toc = [];
     tmp.querySelectorAll(tmp.querySelector("h2") ? "h2" : "h3").forEach(function (hh, i) {
       hh.id = "sec-" + i; toc.push('<li><a href="#" data-sec="sec-' + i + '">' + esc(hh.textContent) + "</a></li>");
-      hh.insertAdjacentHTML("beforeend", '<button type="button" class="sec-link" data-link="sec-' + i + '" title="Copier le lien vers ce passage" aria-label="Copier le lien vers ce passage">&para;</button>');
+      hh.insertAdjacentHTML("beforeend", '<button type="button" class="sec-link" data-link="sec-' + i + '" title="Copier le lien vers ce passage" aria-label="Copier le lien vers ce passage">&para;</button>' +
+        (window.speechSynthesis ? '<button type="button" class="tts-from" data-from="sec-' + i + '" title="Écouter à partir d\'ici" aria-label="Écouter à partir d\'ici">' + SPK + "</button>" : ""));
     });
     var note = mine("fp-notes")[l.id] || "";
     // lettrine seulement si le cours commence par un paragraphe d'introduction (jamais au milieu de la page)
@@ -673,6 +939,7 @@
       }).join("") + "</ol></details>" : "") +
       (l.summary ? '<p class="summary">' + esc(l.summary) + "</p>" : "") +
       '<button type="button" class="print-btn">Imprimer / PDF</button>' +
+      (window.speechSynthesis ? '<div class="tts" role="group" aria-label="Lecture à voix haute">' + SPK + '<button type="button" data-tts="play">Écouter le cours</button><button type="button" data-tts="pause" hidden>Pause</button><button type="button" data-tts="stop" hidden>Arrêter</button></div>' : "") +
       '<div class="lufav"><button type="button" data-lu aria-pressed="' + !!mine("fp-lus")[l.id] + '"></button><button type="button" data-fav aria-pressed="' + !!mine("fp-favs")[l.id] + '"></button></div>' +
       '<details class="notes"' + (note ? " open" : "") + '><summary>Mes notes</summary><textarea rows="5" placeholder="Tes notes sur ce cours (gardées dans ce navigateur, imprimées avec le cours)">' + esc(note) + "</textarea><small></small></details>" +
       (toc.length ? '<div class="toc-h">Sommaire</div><ol class="toc">' + toc.join("") + "</ol>" : "") +
@@ -687,6 +954,7 @@
       "</div>";
     if (l.fiche) h += reviseHtml(l, false);
     var pv = prev && prev.subject === l.subject ? prev : null, nx = next && next.subject === l.subject ? next : null;
+    h += relatedHtml(l, pv, nx);
     if (pv || nx) h += '<nav class="pager">' +
       (pv ? '<a class="pg-prev" href="#/c/' + pv.id + '"><small>&lsaquo; Précédent</small>' + esc(pv.title) + "</a>" : "") +
       (nx ? '<a class="pg-next" href="#/c/' + nx.id + '"><small>Suivant &rsaquo;</small>' + esc(nx.title) + "</a>" : "") + "</nav>";
@@ -700,6 +968,16 @@
       b.onclick = function () { var on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); mineSet(x[1], l.id, on); paint(); };
     });
     bindRevise(main);
+    studyDay(); countRead(l.id);
+    main.querySelectorAll("[data-tts]").forEach(function (b) {
+      b.onclick = function () {
+        var k = b.dataset.tts;
+        if (k === "play") { if (tts.paused) { tts.paused = false; speechSynthesis.resume(); ttsUi(); } else ttsStart(""); }
+        else if (k === "pause") { tts.paused = true; speechSynthesis.pause(); ttsUi(); }
+        else ttsStop();
+      };
+    });
+    main.querySelectorAll("[data-from]").forEach(function (b) { b.onclick = function () { ttsStart(b.dataset.from); }; });
     main.querySelectorAll("[data-sec]").forEach(function (a) {
       a.onclick = function (e) { e.preventDefault(); var t = document.getElementById(a.dataset.sec); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); };
     });
@@ -859,6 +1137,7 @@
   function route() {
     var p = location.hash.replace(/^#\/?/, "").split("/");
     readingId = "";
+    ttsStop();
     document.documentElement.classList.toggle("fp-locked", !readers());
     if (!logged() || !p[0] || p[0] === "portail" || p[0] === "suggestions") portalPage();
     else if (p[0] === "gazette") gazettes();
@@ -872,8 +1151,11 @@
     else if (p[0] === "revisions") revisions(decodeURIComponent(p[1] || ""));
     else if (p[0] === "r") revisionOne(decodeURIComponent(p[1] || ""));
     else if (p[0] === "examen") exam(decodeURIComponent(p[1] || ""));
-    else if (p[0] === "revoir") review();
+    else if (p[0] === "revoir") review(p[1] === "tout");
     else if (p[0] === "sorts") spells();
+    else if (p[0] === "potions") potions();
+    else if (p[0] === "programme") programme(p[1] || "");
+    else if (p[0] === "parcours") parcours();
     else if (p[0] === "hasard") return randomLesson(decodeURIComponent(p[1] || ""));
     else if (p[0] === "emploi-du-temps") timetable();
     else if (p[0] === "professeurs" && window.RWProfs) { nav("profs"); window.RWProfs.page(main); }
@@ -1012,7 +1294,7 @@
   };
 
   /* Sauvegarde des donnees de ce navigateur (lus, favoris, notes, scores, reglages) dans un fichier. */
-  var MYKEYS = /^fp-(lus|favs|notes|last|miss|quiz-[\w-]+|palette|txt|lisible|calme)$/;
+  var MYKEYS = /^fp-(lus|favs|notes|last|miss|jours|quiz-[\w-]+|palette|txt|lisible|calme)$/;
   function exportMine() {
     var data = {};
     for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (MYKEYS.test(k)) data[k] = localStorage.getItem(k); }

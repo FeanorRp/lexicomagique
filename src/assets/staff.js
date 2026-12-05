@@ -368,7 +368,8 @@
       }).join("") + "</ul>") +
       todoTile() +
       tile("Corps enseignant", '<strong class="pt-big" id="dashProfs">…</strong><span id="dashProfsT"></span><a class="pt-link" href="#/professeurs">Ouvrir</a>') +
-      (staff ? tile("Gazettes", '<span id="dashGaz">…</span><a class="pt-link" href="#/atelier">Atelier Gazette</a>') : "") + "</div>";
+      (staff ? tile("Gazettes", '<span id="dashGaz">…</span><a class="pt-link" href="#/atelier">Atelier Gazette</a>') : "") +
+      '<div class="pt-tile pt-reads"><h3>Cours les plus lus <small>(30 jours)</small></h3><div id="dashReads"><span>Chargement…</span></div></div>' + "</div>";
   }
   // Ce qui reste a faire : cours sans fiche de revision, sans resume ou sans annee.
   function todoTile() {
@@ -395,6 +396,7 @@
       a.textContent = list.length - todo;
       b.textContent = " professeur" + (list.length - todo > 1 ? "s" : "") + (staff && todo ? " · " + todo + " carte" + (todo > 1 ? "s" : "") + " à compléter" : "");
     }).catch(function () { var a = main.querySelector("#dashProfs"); if (a) a.textContent = "-"; });
+    loadReads(main, ses);
     if (!staff) return;
     Promise.all(["sorcier", "poudlard"].map(function (jn) {
       return rpc("fp_gazette_number", { p_role: "staff", p_name: ses.name || "", p_secret: ses.secret, p_journal: jn, p_take: false });
@@ -402,6 +404,21 @@
       var g = main.querySelector("#dashGaz"); if (!g) return;
       g.innerHTML = "Gazette du Sorcier : <strong>n°" + res[0].last + "</strong><br>Gazette de Poudlard : <strong>n°" + res[1].last + "</strong>";
     }).catch(function () { var g = main.querySelector("#dashGaz"); if (g) g.textContent = "Numéros indisponibles"; });
+  }
+  // Cours les plus lus (compteur anonyme fp_read : une lecture par cours, par navigateur et par jour)
+  function loadReads(main, ses) {
+    rpc("fp_top_reads", { p_role: ses.role, p_name: ses.name || "", p_secret: ses.secret }).then(function (r) {
+      var box = main.querySelector("#dashReads"); if (!box) return;
+      var top = (r.top || []).filter(function (x) { return x.n30 > 0; }).slice(0, 8);
+      if (!top.length) { box.innerHTML = "<span>Pas encore de lectures comptées.</span>"; return; }
+      box.innerHTML = '<ol class="pt-last pt-top">' + top.map(function (x) {
+        var L = lessonById(x.lesson);
+        return '<li><a href="#/c/' + encodeURIComponent(x.lesson) + '">' + esc(L ? L.title : x.lesson) + "</a> <small>" + x.n30 + " lecture" + (x.n30 > 1 ? "s" : "") + "</small></li>";
+      }).join("") + "</ol><span>" + (r.total30 || 0) + " lectures en tout sur 30 jours</span>";
+    }).catch(function (e) {
+      var box = main.querySelector("#dashReads"); if (!box) return;
+      box.innerHTML = '<span class="staff-msg err">' + esc(/schema cache|Could not find/i.test(e.message) ? "Fonction absente : colle supabase/lectures_signalements.sql dans Supabase." : e.message) + "</span>";
+    });
   }
   function fmtDate(s) { var d = new Date(s); return isNaN(d) ? "" : d.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }); }
   function session(v) {
@@ -610,7 +627,10 @@
   function staffTools() {
     var R = fp().data.retired || [];
     var h = '<h2 class="rules-h">Gestion</h2><div class="pt-tools">';
-    h += '<details class="pt-box" id="rpBox"><summary>Signalements d\'erreurs <span id="rpCount"></span></summary><div id="rpList"><p class="empty">Chargement...</p></div></details>';
+    h += '<details class="pt-box" id="rpBox"><summary>Signalements d\'erreurs <span id="rpCount"></span></summary><div id="rpList"><p class="empty">Chargement...</p></div>' +
+      '<form id="rhForm" class="pt-form" autocomplete="off"><p class="pt-help">Envoyer chaque nouveau signalement dans un salon Discord du staff (sans mention). <span id="rhState"></span></p>' +
+      '<label class="staff-full">Webhook Discord des signalements (vide = plus d’envoi)<input id="rhUrl" type="url" placeholder="https://discord.com/api/webhooks/..."></label>' +
+      '<div class="staff-actions"><span class="staff-msg" id="rhMsg" role="status"></span><button class="primary">Enregistrer</button></div></form></details>';
     h += '<details class="pt-box" id="anBox"><summary>Annonce de l\'accueil</summary><form id="anForm" class="pt-form" autocomplete="off">' +
       '<p class="pt-help">Affichée en haut de la salle des archives pour tous les professeurs. Laisse le texte vide pour retirer l\'annonce.</p>' +
       '<label class="staff-full">Texte (500 caractères max.)<textarea id="anText" rows="3" maxlength="500"></textarea></label>' +
@@ -648,6 +668,7 @@
       rpc("fp_staff_reports", { p_name: ses.name, p_password: ses.secret }).then(function (r) {
         var open = r.open || [], done = r.done || [];
         rpCount.textContent = "(" + open.length + ")";
+        var hs = list.querySelector("#rhState"); if (hs) hs.textContent = r.hook ? "Webhook enregistré : les signalements sont envoyés sur Discord." : "Aucun webhook enregistré.";
         rpCount.classList.toggle("pt-hot", open.length > 0);
         function item(x, isOpen) {
           var L = lessonById(x.target);
@@ -672,6 +693,18 @@
       });
     }
     loadReports();
+    var rh = list.querySelector("#rhForm");
+    if (rh) rh.onsubmit = function (e) {
+      e.preventDefault();
+      var url = rh.querySelector("#rhUrl").value.trim(), m = rh.querySelector("#rhMsg");
+      if (!url && !confirm("Arrêter l'envoi des signalements sur Discord ?")) return;
+      m.className = "staff-msg"; m.textContent = "Enregistrement...";
+      rpc("fp_staff_set_reports_webhook", { p_name: ses.name, p_password: ses.secret, p_url: url }).then(function () {
+        rh.querySelector("#rhUrl").value = ""; m.textContent = url ? "Webhook enregistré." : "Envoi sur Discord arrêté."; loadReports();
+      }).catch(function (err) {
+        m.className = "staff-msg err"; m.textContent = /schema cache|Could not find/i.test(err.message) ? "Fonction absente : colle supabase/lectures_signalements.sql dans Supabase." : err.message;
+      });
+    };
     // Annonce de l'accueil
     var af = list.querySelector("#anForm"), amsg = list.querySelector("#anMsg");
     rpc("fp_infos", {}).then(function (r) {
