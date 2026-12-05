@@ -39,13 +39,26 @@
     // echappements Markdown (\* \_ ...) : proteges pendant la mise en forme
     var keep = [];
     s = s.replace(/\\([\\`*_{}\[\]()#+\-.!|>~])/g, function (m, c) { keep.push(c); return "\uE000" + (keep.length - 1) + "\uE001"; });
+    var wl = []; // liens entre cours : [[Titre]] ou [[Titre|texte affiche]]
+    s = s.replace(/\[\[([^\]|\n]{1,100})(?:\|([^\]\n]{1,100}))?\]\]/g, function (m, t, lbl) { wl.push([t, lbl]); return "\uE002" + (wl.length - 1) + "\uE003"; });
     s = esc(s);
     // gras, avec italique possible a l'interieur : **texte *Nom* texte**
     s = s.replace(/\*\*((?:[^*]|\*[^*\s][^*]*\*)+?)\*\*/g, "<strong>$1</strong>");
     s = s.replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, "$1<em>$2</em>");
     s = s.replace(/(^|\s)_([^_]+?)_(?=\s|$|[.,;:!?])/g, "$1<em>$2</em>");
     s = s.replace(/\uE000(\d+)\uE001/g, function (m, i) { return esc(keep[+i]); });
+    s = s.replace(/\uE002(\d+)\uE003/g, function (m, i) {
+      var w = wl[+i], l = findLesson(w[0]), txt = esc((w[1] || w[0]).trim());
+      return l ? '<a class="wiki" href="#/c/' + l.id + '" title="' + esc(l.title + " · " + l.subject) + '">' + txt + "</a>" : '<span class="wiki-mort" title="Cours introuvable">' + txt + "</span>";
+    });
     return s;
+  }
+  function slugify(t) { return norm(t).replace(/[^\x00-\x7f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+  var titleSlugs = null;
+  function findLesson(t) {
+    var k = slugify(t); if (!k) return null;
+    if (!titleSlugs) { titleSlugs = {}; A.lessons.forEach(function (l) { var x = slugify(l.title); if (!titleSlugs[x]) titleSlugs[x] = l; }); }
+    return lessonOf(k) || titleSlugs[k] || null;
   }
   function md(text) {
     var lines = text.split("\n"), out = [], i = 0, para = [];
@@ -160,6 +173,7 @@
     var lus = mine("fp-lus"), favs = mine("fp-favs");
     var last = lastRead(), ll = last && A.lessons.filter(function (l) { return l.id === last.id; })[0];
     if (ll) h += '<a class="bubble resume" href="#/c/' + ll.id + '" data-resume><span class="emblem">' + icon((subj(ll.subject) || {}).slug || "_") + '</span><span class="txt"><small>Reprendre la lecture</small><strong>' + esc(ll.title) + "</strong><span>" + esc(ll.subject) + " · " + esc(yearLabel(ll.year)) + (last.p > .02 ? " · " + Math.round(last.p * 100) + " % lu" : "") + '</span></span><span class="chev">&rsaquo;</span></a>';
+    h += newsHtml();
     var favList = A.lessons.filter(function (l) { return favs[l.id]; });
     function shelfBooks(list, base) {
       var o = "";
@@ -183,8 +197,28 @@
     h += '<section class="shelf"><a class="plaque" href="#/reglement"><span class="emblem">' + icon("reglement") + '</span><span><strong>Règlement</strong><small>Les règles de l\'école</small></span></a>' +
       '<div class="books"><a class="book tome" href="#/reglement" style="--h:170px;--w:64px;--c:#5b3a1e;--c2:#3a2412"><span class="band"></span><span class="spine-t">Règlement</span><span class="band b2"></span></a></div><div class="plank"></div></section>';
     main.innerHTML = h + "</div></div>";
-    showAnnounce();
+    infos().then(function (d) { showNext(d); showAnnounce(d); });
+    var nw = main.querySelector("[data-news-seen]");
+    if (nw) nw.onclick = function () { try { sessionStorage.setItem("fp-prev", new Date().toISOString()); } catch (e) {} nw.closest(".news").remove(); };
     var rs = main.querySelector("[data-resume]"); if (rs) rs.onclick = function () { try { sessionStorage.setItem("fp-resume", "1"); } catch (e) {} };
+  }
+  /* Nouveautes : cours ajoutes ou modifies depuis la visite precedente (fp-visite, dans ce navigateur). */
+  try {
+    if (!sessionStorage.getItem("fp-prev")) sessionStorage.setItem("fp-prev", localStorage.getItem("fp-visite") || "-");
+    localStorage.setItem("fp-visite", new Date().toISOString());
+  } catch (e) {}
+  function fdate(iso) { var d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "long" }); }
+  function newsHtml() {
+    var prev = ""; try { prev = sessionStorage.getItem("fp-prev") || ""; } catch (e) {}
+    var t = Date.parse(prev); if (!t) return "";
+    var list = A.lessons.filter(function (l) { return l.mod && Date.parse(l.mod) > t; })
+      .sort(function (a, b) { return Date.parse(b.mod) - Date.parse(a.mod); });
+    if (!list.length) return "";
+    return '<section class="news"><div class="news-h"><h2>Nouveautés depuis ta dernière visite <small>(' + esc(fdate(prev)) + ')</small></h2><button type="button" data-news-seen>Vu</button></div><ul>' +
+      list.slice(0, 8).map(function (l) {
+        var nu = l.born && Date.parse(l.born) > t;
+        return '<li><a href="#/c/' + l.id + '"><span class="news-tag' + (nu ? " nu" : "") + '">' + (nu ? "Nouveau" : "Mis à jour") + "</span>" + esc(l.title) + " <small>" + esc(l.subject + " · " + fdate(l.mod)) + "</small></a></li>";
+      }).join("") + "</ul>" + (list.length > 8 ? '<p class="news-more">Et ' + (list.length - 8) + " autre" + (list.length > 9 ? "s" : "") + ".</p>" : "") + "</section>";
   }
   function lastRead() { try { return JSON.parse(localStorage.getItem("fp-last") || "null"); } catch (e) { return null; } }
   var readingId = "", readT = 0; // cours affiche : on retient la position de lecture
@@ -206,7 +240,7 @@
       (f.s.length ? '<div class="rev-card" id="rev-fiche"><h2><span class="rev-ico">' + icon("revisions") + "</span>Fiche de révision</h2>" +
         '<ol class="rev-syn">' + f.s.map(function (x) { return "<li>" + inl(x) + "</li>"; }).join("") + "</ol></div>" : "") +
       (f.q.length ? '<div class="rev-card" id="rev-q" data-qid="' + esc(l.id) + '"><h2><span class="rev-ico">?</span>Questions <small>de la plus facile à la plus difficile</small></h2>' +
-        '<div class="rev-tools"><span class="quiz-best"></span><button type="button" data-quiz>Mode quiz</button><button type="button" data-revall>Tout afficher</button></div><p class="quiz-res" hidden></p><ol class="rev-q">' + f.q.map(function (q, i) {
+        '<div class="rev-tools"><span class="quiz-best"></span><button type="button" data-cards>Cartes mémoire</button><button type="button" data-quiz>Mode quiz</button><button type="button" data-revall>Tout afficher</button></div><p class="quiz-res" hidden></p><ol class="rev-q">' + f.q.map(function (q, i) {
           var n = Math.max(1, Math.min(3, q[2] || 1)), mk = q[3] != null ? q[3] + "#" + q[4] : l.id + "#" + i;
           return '<li class="niv-' + n + '" data-mk="' + esc(mk) + '"><span class="rev-niv">' + NIV[n] + '</span><details><summary>' + inl(q[0]) + '</summary><p class="rev-r">' + inl(q[1]) + "</p></details></li>";
         }).join("") + "</ol></div>" : "") + "</section>";
@@ -216,6 +250,13 @@
       b.onclick = function () {
         var ds = b.closest(".rev-card").querySelectorAll("details"), open = !Array.prototype.every.call(ds, function (d) { return d.open; });
         ds.forEach(function (d) { d.open = open; }); b.textContent = open ? "Tout masquer" : "Tout afficher";
+      };
+    });
+    root.querySelectorAll("[data-cards]").forEach(function (b) {
+      b.onclick = function () {
+        flashcards(Array.prototype.map.call(b.closest(".rev-card").querySelectorAll(".rev-q > li"), function (li) {
+          return { q: li.querySelector("summary").innerHTML, r: li.querySelector(".rev-r").innerHTML, mk: li.dataset.mk, n: li.querySelector(".rev-niv").textContent };
+        }));
       };
     });
     /* Mode quiz : on revele chaque reponse puis on dit si on la savait ; meilleur score garde ici. */
@@ -254,6 +295,53 @@
       b.onclick = function () { if (card.classList.contains("quizzing")) stop(); else start(); };
       showBest();
     });
+  }
+  /* Cartes memoire : une question a la fois, on retourne la carte puis on dit si on savait (clavier et glisser sur mobile). */
+  function flashcards(all) {
+    if (!all.length) return;
+    var list = all.slice(), i = 0, ok = 0, ko = [], flipped = false, back = document.activeElement, box = document.createElement("div"), x0 = null;
+    box.className = "fc-view"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Cartes mémoire");
+    function paint(turn) {
+      if (i >= list.length) {
+        box.innerHTML = '<div class="fc-end"><h2>Série terminée</h2><p><strong>' + ok + " / " + list.length + "</strong> " + (ok > 1 ? "réponses sues" : "réponse sue") + ".</p>" +
+          '<div class="fc-acts">' + (ko.length ? '<button type="button" class="fc-ok" data-redo>Revoir les ' + ko.length + " ratée" + (ko.length > 1 ? "s" : "") + "</button>" : "") +
+          '<button type="button" data-restart>Recommencer</button><button type="button" data-close>Fermer</button></div></div>';
+        box.querySelector(".fc-acts button").focus(); return;
+      }
+      var c = list[i];
+      box.innerHTML = '<div class="fc-box"><div class="fc-top"><span>Carte ' + (i + 1) + " / " + list.length + '</span><span class="fc-niv">' + esc(c.n) + '</span><button type="button" class="fc-x" data-close aria-label="Fermer" title="Fermer">&times;</button></div>' +
+        '<div class="fc-card' + (flipped ? " flip" : "") + (turn ? " turn" : "") + '" data-flip tabindex="0" role="button" aria-label="' + (flipped ? "Réponse" : "Question, appuie pour retourner") + '">' +
+        "<small>" + (flipped ? "Réponse" : "Question") + "</small><div>" + (flipped ? c.r : c.q) + "</div></div>" +
+        '<div class="fc-acts">' + (flipped ? '<button type="button" class="fc-ko" data-ko>&larr; Je ne savais pas</button><button type="button" class="fc-ok" data-ok>Je savais &rarr;</button>' : '<button type="button" data-flip>Retourner la carte</button>') +
+        '</div><p class="fc-help">Espace : retourner · flèches : je savais / je ne savais pas · Échap : fermer</p></div>';
+      box.querySelector(".fc-card").focus();
+    }
+    function flip() { if (i < list.length) { flipped = !flipped; paint(true); } }
+    function answer(yes) { if (!flipped || i >= list.length) return; var c = list[i]; if (yes) ok++; else ko.push(c); missMark(c.mk, !yes); i++; flipped = false; paint(); }
+    function reset(l) { list = l; ko = []; i = 0; ok = 0; flipped = false; paint(); }
+    function close() { box.remove(); document.removeEventListener("keydown", key, true); window.removeEventListener("hashchange", close); if (back && back.focus) back.focus(); }
+    function key(e) {
+      if (e.key === "Escape") { e.preventDefault(); close(); return; }
+      if (e.target && e.target.closest && e.target.closest(".fc-acts")) return;
+      if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); }
+      else if (e.key === "ArrowRight") answer(true); else if (e.key === "ArrowLeft") answer(false);
+    }
+    box.onclick = function (e) {
+      if (e.target === box) return close();
+      var t = e.target.closest("[data-close],[data-flip],[data-ok],[data-ko],[data-redo],[data-restart]"); if (!t) return;
+      if (t.hasAttribute("data-close")) close(); else if (t.hasAttribute("data-flip")) flip();
+      else if (t.hasAttribute("data-ok")) answer(true); else if (t.hasAttribute("data-ko")) answer(false);
+      else if (t.hasAttribute("data-redo")) reset(ko); else reset(all.slice());
+    };
+    box.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener("touchend", function (e) {
+      if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 60 && flipped) answer(dx > 0);
+    }, { passive: true });
+    document.addEventListener("keydown", key, true);
+    window.addEventListener("hashchange", close);
+    document.body.appendChild(box);
+    paint();
   }
   var revFilter = "";
   function revisions(slug) { // categorie "Fiches de revision" : cours ayant une fiche, par discipline
@@ -389,6 +477,42 @@
     se.oninput = f; f();
   }
 
+  /* Sorts cites dans un cours : premier passage de chaque sort de l'index -> lien vers son cours (incantation au survol). */
+  var SPELL_STOP = { avis: 1, transformation: 1 }, spellRx = null, spellMap = {};
+  function spellIndex() {
+    if (spellRx !== null) return spellRx;
+    var names = [];
+    spellsData().forEach(function (x) {
+      x.l.title.split(/\s*&\s*/).forEach(function (n) {
+        n = n.trim(); var k = n.toLowerCase();
+        if (n.length < 4 || SPELL_STOP[norm(n)] || /\s(spell|charm)$/i.test(n) || spellMap[k]) return;
+        spellMap[k] = x; names.push(n);
+      });
+    });
+    names.sort(function (a, b) { return b.length - a.length; });
+    spellRx = names.length ? new RegExp("(^|[^\\wÀ-ÿ])(" + names.map(function (n) { return n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|") + ")(?![\\wÀ-ÿ])", "gi") : false;
+    return spellRx;
+  }
+  function linkSpells(root, cur) {
+    var rx = spellIndex(); if (!rx) return;
+    var done = {}, nodes = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach(function (t) {
+      if (!t.parentNode || t.parentNode.closest("a,h1,h2,h3,h4,figure,button")) return;
+      var s = t.nodeValue, m, last = 0, frag = null; rx.lastIndex = 0;
+      while ((m = rx.exec(s))) {
+        var x = spellMap[m[2].toLowerCase()]; if (!x || x.l.id === cur.id || done[x.l.id]) continue;
+        done[x.l.id] = 1; frag = frag || document.createDocumentFragment();
+        var at = m.index + m[1].length, a = document.createElement("a");
+        frag.appendChild(document.createTextNode(s.slice(last, at)));
+        a.className = "spell-ref"; a.href = "#/c/" + x.l.id; a.textContent = m[2];
+        a.title = "Incantation : " + x.inc + (x.eff ? "\n" + x.eff : "");
+        frag.appendChild(a); last = at + m[2].length;
+      }
+      if (frag) { frag.appendChild(document.createTextNode(s.slice(last))); t.parentNode.replaceChild(frag, t); }
+    });
+  }
+
   /* Cours au hasard : de preference un cours pas encore lu (discipline et annee choisies si besoin). */
   function randomLesson(slug) {
     var s = slug ? bySlug(slug) : null, lus = mine("fp-lus"), y = s ? yearFilter[slug] || 0 : 0;
@@ -408,8 +532,8 @@
     }).catch(function () { return {}; });
   }
   function today() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
-  function showAnnounce() {
-    infos().then(function (d) {
+  function showAnnounce(d) {
+    (function () {
       var a = d.announce, lib = main.querySelector(".library");
       if (!a || !a.text || !lib || main.querySelector(".announce") || (a.until && a.until < today())) return;
       var k = String(hash(a.text + (a.at || "")));
@@ -417,7 +541,36 @@
       lib.insertAdjacentHTML("afterbegin", '<div class="announce" role="note"><span class="emblem">' + icon("gazette") + '</span><div><strong>Annonce du Ministère</strong><p>' +
         esc(a.text).replace(/\n/g, "<br>") + '</p></div><button type="button" aria-label="Masquer l\'annonce" title="Masquer">&times;</button></div>');
       lib.querySelector(".announce button").onclick = function () { try { localStorage.setItem("fp-annonce-vue", k); } catch (e) {} this.parentNode.remove(); };
+    })();
+  }
+  /* Prochain cours d'apres l'emploi du temps (semaine type). */
+  function toMin(hm) { var m = /^(\d\d):(\d\d)$/.exec(hm || ""); return m ? +m[1] * 60 + +m[2] : -1; }
+  function nowWeek() { var d = new Date(); return ((d.getDay() || 7) - 1) * 1440 + d.getHours() * 60 + d.getMinutes(); }
+  function nextSlot(rows) {
+    var cur = nowWeek(), best = null;
+    (rows || []).forEach(function (r) {
+      var st = toMin(r.start); if (st < 0 || !(r.day >= 1 && r.day <= 7)) return;
+      var a = (r.day - 1) * 1440 + st, en = toMin(r.end), b = en > st ? (r.day - 1) * 1440 + en : a + 60;
+      var live = cur >= a && cur < b, k = live ? -1 : (a - cur + 10080) % 10080;
+      if (!best || k < best.k) best = { r: r, k: k, live: live };
     });
+    return best;
+  }
+  function slotLine(r) {
+    var s = subj(r.subject);
+    return (s ? '<a href="#/d/' + s.slug + '">' + esc(r.subject) + "</a>" : esc(r.subject)) + (r.year ? " <small>" + esc(yearLabel(r.year)) + "</small>" : "") +
+      (r.prof ? " · " + esc(r.prof) : "") + (r.room ? " · " + esc(r.room) : "");
+  }
+  function showNext(d) {
+    var lib = main.querySelector(".library"), n = nextSlot(d.timetable);
+    if (!lib || !n || main.querySelector(".next-slot")) return;
+    var today = (new Date().getDay() || 7), r = n.r, when;
+    if (n.live) when = "En ce moment" + (r.end ? ", jusqu'à " + r.end : "");
+    else if (r.day === today && n.k < 1440) when = "Aujourd'hui à " + r.start;
+    else if (r.day === today % 7 + 1 && n.k < 2880) when = "Demain à " + r.start;
+    else when = DAYS[r.day] + " à " + r.start;
+    lib.insertAdjacentHTML("afterbegin", '<div class="next-slot' + (n.live ? " live" : "") + '"><span class="emblem">' + icon("edt") + "</span><div><small>" + (n.live ? "Cours en cours" : "Prochain cours") + "</small><strong>" + esc(when) + "</strong><span>" + slotLine(r) +
+      '</span></div><a class="pt-link" href="#/emploi-du-temps">Emploi du temps</a></div>');
   }
 
   var DAYS = ["", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"], ttYear = 0;
@@ -436,11 +589,12 @@
     var h = years.length > 1 ? '<div class="years"><button data-y="0"' + (ttYear ? "" : ' class="on"') + ">Toutes les années</button>" +
       years.map(function (y) { return '<button data-y="' + y + '"' + (ttYear === y ? ' class="on"' : "") + ">" + yearLabel(y) + "</button>"; }).join("") + "</div>" : "";
     if (!list.length) h += '<p class="empty">L\'emploi du temps n\'est pas encore publié.</p>';
+    var tday = new Date().getDay() || 7, nx = nextSlot(list);
     for (var d = 1; d <= 7; d++) {
       var dl = list.filter(function (r) { return r.day === d; }); if (!dl.length) continue;
-      h += '<section class="tt-day"><h2 class="year-h">' + DAYS[d] + '</h2><table class="tt"><tbody>' + dl.map(function (r) {
-        var s = subj(r.subject);
-        return '<tr><td class="tt-h">' + esc(r.start + (r.end ? " - " + r.end : "")) + "</td><td>" + (s ? '<a href="#/d/' + s.slug + '">' + esc(r.subject) + "</a>" : esc(r.subject)) +
+      h += '<section class="tt-day' + (d === tday ? " tt-today" : "") + '"><h2 class="year-h">' + DAYS[d] + (d === tday ? " <small>Aujourd'hui</small>" : "") + '</h2><table class="tt"><tbody>' + dl.map(function (r) {
+        var s = subj(r.subject), on = nx && nx.r === r;
+        return '<tr' + (on ? ' class="tt-next' + (nx.live ? " live" : "") + '" title="' + (nx.live ? "En ce moment" : "Prochain cours") + '"' : "") + '><td class="tt-h">' + esc(r.start + (r.end ? " - " + r.end : "")) + "</td><td>" + (s ? '<a href="#/d/' + s.slug + '">' + esc(r.subject) + "</a>" : esc(r.subject)) +
           (r.year ? " <small>" + esc(yearLabel(r.year)) + "</small>" : "") + "</td><td>" + esc(r.prof || "") + '</td><td class="tt-room">' + esc(r.room || "") + "</td></tr>";
       }).join("") + "</tbody></table></section>";
     }
@@ -496,6 +650,7 @@
     var body = md(l.content);
     var tmp = document.createElement("div");
     tmp.innerHTML = body;
+    linkSpells(tmp, l);
     var toc = [];
     tmp.querySelectorAll(tmp.querySelector("h2") ? "h2" : "h3").forEach(function (hh, i) {
       hh.id = "sec-" + i; toc.push('<li><a href="#" data-sec="sec-' + i + '">' + esc(hh.textContent) + "</a></li>");
@@ -513,6 +668,9 @@
       '<dl class="fiche"><dt>Année</dt><dd>' + esc(yearLabel(l.year)) + "</dd>" +
       (l.author ? "<dt>Auteur</dt><dd>" + esc(l.author) + "</dd>" : "") +
       (l.updated ? "<dt>Mis à jour</dt><dd>" + esc(l.updated.split("-").reverse().join("/")) + "</dd>" : "") + "</dl>" +
+      (l.hist && l.hist.length ? '<details class="hist"><summary>Historique</summary><ol>' + l.hist.map(function (x) {
+        return "<li><time>" + esc(x[0].split("-").reverse().join("/")) + "</time> " + esc(x[1]) + "</li>";
+      }).join("") + "</ol></details>" : "") +
       (l.summary ? '<p class="summary">' + esc(l.summary) + "</p>" : "") +
       '<button type="button" class="print-btn">Imprimer / PDF</button>' +
       '<div class="lufav"><button type="button" data-lu aria-pressed="' + !!mine("fp-lus")[l.id] + '"></button><button type="button" data-fav aria-pressed="' + !!mine("fp-favs")[l.id] + '"></button></div>' +
@@ -642,20 +800,27 @@
     nav("gazette");
     main.innerHTML = '<div class="wrap"><div class="crumbs"><a href="#/">Portail</a> &rsaquo; Anciens numéros</div>' +
       '<div class="hero"><h1>Anciens numéros</h1><p>Les gazettes parues dans le jeu, de la plus récente à la plus ancienne.</p><div class="ornament"></div></div>' +
-      '<div class="gzx-years"></div><div class="gzx-pile"><p class="gzx-empty">Chargement...</p></div></div>';
-    var pile = main.querySelector(".gzx-pile"), bar = main.querySelector(".gzx-years"), all = [], cur = "";
+      '<div class="gzx-years"></div><input type="search" class="rev-search gzx-search" placeholder="Chercher un titre, une brève, un numéro..." hidden><div class="gzx-pile"><p class="gzx-empty">Chargement...</p></div></div>';
+    var pile = main.querySelector(".gzx-pile"), bar = main.querySelector(".gzx-years"), se = main.querySelector(".gzx-search"), all = [], cur = "";
     function show() {
-      var list = all.filter(function (e) { return !cur || e.journal === cur || (cur === "sorcier" && e.journal === "gothique"); });
+      var ws = norm(se.value.trim()).split(/\s+/).filter(Boolean);
+      var list = all.filter(function (e) {
+        if (cur && e.journal !== cur && !(cur === "sorcier" && e.journal === "gothique")) return false;
+        if (!ws.length) return true;
+        var t = norm([e.title, e.num, JOURNAUX[e.journal] || "", e.by || "", new Date(e.date).toLocaleDateString("fr-FR", { month: "long", year: "numeric" })].concat(e.ticker || []).join(" "));
+        return ws.every(function (w) { return t.indexOf(w) >= 0; });
+      });
       pile.innerHTML = list.length ? list.map(function (e, i) {
         var d = new Date(e.date);
         return '<button type="button" class="gzx-paper" data-i="' + all.indexOf(e) + '" style="--r:' + ((i * 37 % 7) - 3) + 'deg">' +
           '<img src="' + esc(e.image) + '" alt="" loading="lazy"><span class="gzx-cap"><strong>' + esc(e.title) + "</strong><small>" +
           esc((JOURNAUX[e.journal] || "") + (e.num ? " · " + e.num : "") + " · " + d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })) + "</small></span></button>";
-      }).join("") : '<p class="gzx-empty">Aucune gazette n\'est encore parue.</p>';
+      }).join("") : '<p class="gzx-empty">' + (all.length ? "Aucune gazette ne correspond." : "Aucune gazette n'est encore parue.") + "</p>";
     }
     fetch("gazette/editions.json?n=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }).then(function (list) {
       all = Array.isArray(list) ? list : [];
       var js = ["", "sorcier", "poudlard"].filter(function (j) { return !j || all.some(function (e) { return e.journal === j || (j === "sorcier" && e.journal === "gothique"); }); });
+      se.hidden = all.length < 2; se.oninput = show;
       if (js.length > 2) bar.innerHTML = '<div class="years">' + js.map(function (j) { return '<button type="button" data-j="' + j + '"' + (j === cur ? ' class="on"' : "") + ">" + (j ? JOURNAUX[j] : "Toutes") + "</button>"; }).join("") + "</div>";
       show();
     });

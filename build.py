@@ -1,7 +1,7 @@
 # Construit le site dans _site/ a partir de content/ (cours + reglement) et src/ (gabarit).
 # Usage : python build.py        (necessite PyYAML)
 # Lance automatiquement par GitHub Actions a chaque modification de la branche main.
-import json, re, shutil, sys, time
+import json, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 import yaml
@@ -79,17 +79,57 @@ def publish_gazette(errors):
 
 
 LINK_RE = re.compile(r"(?<!!)\[([^\]]+)\]\(([^)\s]+)\)")
+WIKI_RE = re.compile(r"\[\[([^\]|\n]{1,100})(?:\|[^\]\n]{1,100})?\]\]")
+
+
+def git_history():
+    # Historique des cours d'apres le depot (necessite un clone complet : fetch-depth 0 dans le workflow).
+    # Renvoie {id: [(date ISO, message), ...]} du plus recent au plus ancien ; {} si git est absent.
+    try:
+        out = subprocess.run(["git", "log", "--format=%x1e%cI%x1f%s", "--name-only", "--", "content/cours"],
+                             cwd=ROOT, capture_output=True, text=True, encoding="utf-8", timeout=60).stdout
+    except Exception:
+        return {}
+    hist = {}
+    for block in out.split("\x1e")[1:]:
+        head, _, files = block.partition("\n")
+        date, _, msg = head.partition("\x1f")
+        for f in files.split("\n"):
+            f = f.strip()
+            if f.startswith("content/cours/") and f.endswith(".md"):
+                hist.setdefault(f[len("content/cours/"):-3], []).append((date.strip(), msg.strip()))
+    return hist
+
+
+HIST_RES = [
+    (re.compile(r"^Nouveau cours #\d+ de (.+?), valid[ée]e? par (.+?) :"), "Créé par {0}, validé par {1}"),
+    (re.compile(r"^Suggestion #\d+ de (.+?), valid[ée]e? par (.+?) :"), "Modifié par {0}, validé par {1}"),
+    (re.compile(r"^Cours restaur[ée] par (.+?) :"), "Restauré par {0}"),
+]
+
+
+def hist_label(msg):
+    for rx, fmt in HIST_RES:
+        m = rx.match(msg)
+        if m:
+            return fmt.format(*[g.strip()[:60] for g in m.groups()])
+    return "Mise à jour des archives"
 HASH_RE = re.compile(r"#/c/([a-z0-9-]+)")
 
 
 def check_content(lessons, retired, errors):
     # Controles avant mise en ligne : liens, doublons, fiches orphelines ou incompletes.
     ids = {l["id"] for l in lessons}
+    titles = {slugify(l["title"]) for l in lessons}
     seen = {}
     for l in lessons:
         name = l["id"] + ".md"
         for m in LINK_RE.finditer(l["content"]):
             errors.append(f"{name}: lien Markdown non affiche par le site ([{m.group(1)[:40]}]({m.group(2)[:60]}))")
+        for m in WIKI_RE.finditer(l["content"]):
+            t = slugify(m.group(1))
+            if t not in ids and t not in titles:
+                errors.append(f"{name}: lien [[{m.group(1)[:60]}]] vers un cours introuvable")
         for m in HASH_RE.finditer(l["content"]):
             if m.group(1) not in ids:
                 errors.append(f"{name}: lien vers un cours inconnu (#/c/{m.group(1)})")
@@ -167,6 +207,15 @@ def main():
             except Exception as e:
                 errors.append(f"fiches/{f.name}: {e}")
     check_content(lessons, retired, errors)
+    hist = git_history()
+    for l in lessons:
+        h = hist.get(l["id"])
+        if h:
+            l["mod"] = h[0][0]            # derniere modification (nouveautes depuis la derniere visite)
+            l["born"] = h[-1][0]          # premiere apparition dans le depot
+            l["hist"] = [[d[:10], hist_label(m)] for d, m in h[:8]]
+            if not l["updated"]:
+                l["updated"] = h[0][0][:10]
     data = {
         "subjects": [{"name": s, "slug": slugify(s), "count": sum(l["subject"] == s for l in lessons)} for s in subjects],
         "lessons": lessons,

@@ -366,8 +366,24 @@
       tile("Derniers cours modifiés", '<ul class="pt-last">' + L.map(function (l) {
         return '<li><a href="#/c/' + encodeURIComponent(l.id) + '">' + esc(l.title) + "</a> <small>" + esc(l.subject) + " · " + esc(day(l.updated)) + "</small></li>";
       }).join("") + "</ul>") +
+      todoTile() +
       tile("Corps enseignant", '<strong class="pt-big" id="dashProfs">…</strong><span id="dashProfsT"></span><a class="pt-link" href="#/professeurs">Ouvrir</a>') +
       (staff ? tile("Gazettes", '<span id="dashGaz">…</span><a class="pt-link" href="#/atelier">Atelier Gazette</a>') : "") + "</div>";
+  }
+  // Ce qui reste a faire : cours sans fiche de revision, sans resume ou sans annee.
+  function todoTile() {
+    var D = fp().data.lessons;
+    var parts = [
+      ["sans fiche de révision", D.filter(function (l) { return !l.fiche; })],
+      ["sans résumé", D.filter(function (l) { return !l.summary || l.summary === l.title; })],
+      ["sans année", D.filter(function (l) { return !l.year; })]
+    ];
+    return '<div class="pt-tile pt-todo"><h3>À compléter</h3><ul>' + parts.map(function (x) {
+      var n = x[1].length;
+      return "<li>" + (n ? "<details><summary><strong>" + n + "</strong> cours " + x[0] + '</summary><ul class="pt-todo-l">' + x[1].map(function (l) {
+        return '<li><a href="#/c/' + encodeURIComponent(l.id) + '">' + esc(l.title) + "</a> <small>" + esc(l.subject) + "</small></li>";
+      }).join("") + "</ul></details>" : "<span><strong>0</strong> cours " + x[0] + "</span>") + "</li>";
+    }).join("") + "</ul></div>";
   }
   function fillDash(main, ses, staff) {
     var j = main.querySelector("[data-jump]");
@@ -599,6 +615,7 @@
       '<p class="pt-help">Affichée en haut de la salle des archives pour tous les professeurs. Laisse le texte vide pour retirer l\'annonce.</p>' +
       '<label class="staff-full">Texte (500 caractères max.)<textarea id="anText" rows="3" maxlength="500"></textarea></label>' +
       '<div class="staff-row"><label>Afficher jusqu\'au (facultatif)<input id="anUntil" type="date"></label></div>' +
+      '<label class="pt-check"><input id="anDiscord" type="checkbox"> Publier aussi sur Discord (salon du webhook de la Gazette)</label>' +
       '<div class="staff-actions"><span class="staff-msg" id="anMsg" role="status"></span><button class="primary">Enregistrer</button></div></form></details>';
     h += '<details class="pt-box"><summary>Cours retirés (' + R.length + ")</summary>" +
       (R.length ? '<ul class="pt-retired">' + R.map(function (c) {
@@ -666,7 +683,18 @@
       var t = af.querySelector("#anText").value.trim(), u = af.querySelector("#anUntil").value;
       amsg.className = "staff-msg"; amsg.textContent = "Enregistrement...";
       rpc("fp_staff_set_announce", { p_name: ses.name, p_password: ses.secret, p_text: t, p_until: u || null })
-        .then(function () { amsg.textContent = t ? "Annonce publiée." : "Annonce retirée."; try { sessionStorage.removeItem("fp-infos"); } catch (x) {} })
+        .then(function () {
+          try { sessionStorage.removeItem("fp-infos"); } catch (x) {}
+          var dc = af.querySelector("#anDiscord");
+          if (!t || !dc.checked) { amsg.textContent = t ? "Annonce publiée." : "Annonce retirée."; return; }
+          amsg.textContent = "Annonce publiée, envoi sur Discord...";
+          return rpc("fp_staff_announce_discord", { p_name: ses.name, p_password: ses.secret })
+            .then(function () { dc.checked = false; amsg.textContent = "Annonce publiée et envoyée sur Discord."; })
+            .catch(function (err) {
+              amsg.className = "staff-msg err";
+              amsg.textContent = "Annonce publiée, mais pas envoyée sur Discord : " + (/schema cache|Could not find/i.test(err.message) ? "colle supabase/annonce_discord.sql dans Supabase." : err.message);
+            });
+        })
         .catch(function (err) { amsg.className = "staff-msg err"; amsg.textContent = err.message; });
     };
     var f = list.querySelector("#cdForm"), cmsg = list.querySelector("#cdMsg");

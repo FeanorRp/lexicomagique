@@ -1106,3 +1106,69 @@ html.fp-lisible .notes textarea { font-family: "Atkinson Hyperlegible", Verdana,
 .tt-form [data-k="start"], .tt-form [data-k="end"] { min-width: 96px; }
 .pt-form textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 17px "IM Fell English", serif; resize: vertical; }
 .pt-form textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 10px var(--glow); }
+/* Ameliorations 5 : liens entre cours, sorts, nouveautes, prochain cours, cartes memoire, historique, a completer */
+.md a.wiki { color: var(--accent); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 2px; }
+.md .wiki-mort { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.md a.spell-ref { color: inherit; text-decoration: none; border-bottom: 1px dashed var(--gold); }
+.md a.spell-ref:hover, .md a.spell-ref:focus-visible { color: var(--accent); border-bottom-style: solid; }
+.next-slot { display: flex; gap: 14px; align-items: center; margin: 0 0 22px; padding: 10px 16px; border: 1px solid var(--line); background: var(--panel); }
+.next-slot.live { border-color: var(--gold); box-shadow: 0 0 14px var(--glow); }
+.next-slot .emblem { flex: 0 0 auto; width: 28px; height: 28px; color: var(--accent); }
+.next-slot .emblem svg { width: 100%; height: 100%; }
+.next-slot > div { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.next-slot small { font: 12px Cinzel, serif; letter-spacing: .06em; color: var(--muted); }
+.next-slot strong { font: 15px Cinzel, serif; color: var(--accent); }
+.next-slot span small { font: inherit; letter-spacing: 0; }
+.next-slot .pt-link { flex: 0 0 auto; }
+.news { margin: 0 0 22px; padding: 10px 16px 12px; border: 1px solid var(--line); background: var(--panel); }
+.news-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.news h2 { margin: 0; font: 15px Cinzel, serif; letter-spacing: .04em; color: var(--accent); }
+.news h2 small { font: 13px "EB Garamond", serif; color: var(--muted); letter-spacing: 0; }
+.news-h button { background: none; border: 1px solid var(--line); color: var(--muted); font: inherit; padding: 2px 10px; cursor: pointer; }
+.news ul { list-style: none; margin: 8px 0 0; padding: 0; columns: 2 260px; column-gap: 24px; }
+.news li { break-inside: avoid; padding: 3px 0; }
+.news a { color: var(--ink); text-decoration: none; }
+.news a:hover { color: var(--accent); }
+.news small, .news-more { color: var(--muted); }
+.news-more { margin: 6px 0 0; font-size: 14px; }
+.news-tag { display: inline-block; margin-right: 8px; padding: 0 6px; font: 11px Cinzel, serif; letter-spacing: .05em; border: 1px solid var(--line); color: var(--muted); vertical-align: 1px; }
+.news-tag.nu { border-color: var(--gold); color: var(--accent); }
+.tt-today h2 small { font-size: 13px; color: var(--accent); margin-left: 8px; letter-spacing: .04em; }
+.tt-today .tt { box-shadow: 0 0 0 1px var(--gold); }
+.tt tr.tt-next td { background: var(--panel-2); }
+.tt tr.tt-next td:first-child { box-shadow: inset 3px 0 0 var(--gold); }
+.page.left .hist { margin: 4px 0 12px; font-size: 14px; }
+.page.left .hist summary { cursor: pointer; color: var(--encre-m); font: 13px Cinzel, serif; letter-spacing: .08em; }
+.page.left .hist ol { list-style: none; padding: 0; margin: 6px 0 0; }
+.page.left .hist li { padding: 2px 0; }
+.page.left .hist time { color: var(--encre-m); margin-right: 4px; font-variant-numeric: tabular-nums; }
+.page.left .hist li { color: var(--encre-t); }
+.pt-todo ul { list-style: none; margin: 0; padding: 0; }
+.pt-todo > ul > li { padding: 2px 0; }
+.pt-todo summary { cursor: pointer; }
+.pt-todo-l { max-height: 180px; overflow-y: auto; margin: 4px 0 6px !important; padding-left: 12px !important; font-size: 14px; }
+.pt-todo-l small { color: var(--muted); }
+.pt-check { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 14px; }
+.gzx-search { margin-bottom: 18px; }
+.fc-view { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(20, 12, 6, .72); }
+.fc-box, .fc-end { width: min(560px, 100%); display: flex; flex-direction: column; gap: 12px; }
+.fc-end { padding: 24px; text-align: center; background: var(--panel); border: 1px solid var(--gold); box-shadow: var(--shadow); color: var(--ink); }
+.fc-end h2 { margin: 0; font: 20px Cinzel, serif; color: var(--accent); }
+.fc-top { display: flex; align-items: center; gap: 12px; color: #f3e6c8; font: 14px Cinzel, serif; letter-spacing: .05em; }
+.fc-niv { margin-right: auto; opacity: .75; }
+.fc-x { background: none; border: 0; color: inherit; font-size: 28px; line-height: 1; cursor: pointer; padding: 0 4px; }
+.fc-card { min-height: 240px; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 28px; text-align: center; cursor: pointer;
+  background: var(--panel); color: var(--ink); border: 1px solid var(--gold); box-shadow: var(--shadow); font-size: 20px; line-height: 1.45; user-select: none; }
+.fc-card small { font: 12px Cinzel, serif; letter-spacing: .12em; color: var(--muted); text-transform: none; }
+.fc-card.flip { background: var(--panel-2); }
+.fc-card:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 3px; }
+.fc-card.turn { animation: fc-turn .28s ease-out; }
+@keyframes fc-turn { from { transform: perspective(900px) rotateY(80deg); } to { transform: none; } }
+.fc-acts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.fc-acts button { padding: 8px 16px; font: 15px "EB Garamond", serif; background: var(--panel); color: var(--ink); border: 1px solid var(--line); cursor: pointer; }
+.fc-acts .fc-ok { border-color: #5f8a4a; }
+.fc-acts .fc-ko { border-color: #b0603c; }
+.fc-help { margin: 0; text-align: center; color: #e6d6b4; font-size: 13px; opacity: .8; }
+@media (hover: none) { .fc-help { display: none; } }
+@media (prefers-reduced-motion: reduce) { .fc-card.turn { animation: none; } }
+@media print { .news, .next-slot, .hist, .fc-view { display: none !important; } .md a.spell-ref, .md a.wiki { border: 0; color: inherit; text-decoration: none; } }
