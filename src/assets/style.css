@@ -1229,3 +1229,7 @@ html.fp-lisible .notes textarea { font-family: "Atkinson Hyperlegible", Verdana,
 .md .tts-on { background: rgba(200, 160, 60, .18); box-shadow: -6px 0 0 rgba(200, 160, 60, .18), 6px 0 0 rgba(200, 160, 60, .18); border-radius: 2px; }
 .pt-top { list-style: decimal; padding-left: 20px; margin-bottom: 6px; }
 @media print { .related, .tts, .tts-from, .pot-chips, .pc-cal { display: none !important; } .md .tts-on { background: none; box-shadow: none; } .prog-list { columns: 2; } .prog-chk { border-color: #666; } }
+.tts-set { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+.tts-set select { max-width: 100%; padding: 3px 6px; font: 13px "EB Garamond", serif; background: transparent; color: inherit; border: 1px solid currentColor; opacity: .8; }
+.tts-set select option { color: #222; background: #f3e6c8; }
+.tts-set [data-tts-voice] { flex: 1 1 140px; min-width: 0; }
