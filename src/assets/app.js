@@ -104,6 +104,10 @@
   /* Cours lus et favoris : gardes dans ce navigateur seulement. */
   function mine(k) { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) { return {}; } }
   function mineSet(k, id, on) { var o = mine(k); if (on) o[id] = 1; else delete o[id]; try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }
+  function prog(n, t) { // barre de lecture : n cours lus sur t
+    var pc = t ? Math.round(n * 100 / t) : 0;
+    return '<div class="prog" title="' + n + " cours lus sur " + t + '"><span class="prog-bar"><i style="width:' + pc + '%"></i></span><span class="prog-t">' + n + "/" + t + " lus" + (n === t && t ? " · tout lu" : "") + "</span></div>";
+  }
   function bubble(href, slug, title, sub) {
     var cid = /^#\/c\//.test(href) ? href.slice(4) : "", lu = cid && mine("fp-lus")[cid], fav = cid && mine("fp-favs")[cid];
     return '<a class="bubble' + (lu ? " is-lu" : "") + (fav ? " is-fav" : "") + '" href="' + href + '"><span class="emblem">' + icon(slug) + '</span><span class="txt"><strong>' + esc(title) + "</strong>" + (sub ? "<span>" + esc(sub) + "</span>" : "") + '</span><span class="chev">&rsaquo;</span></a>';
@@ -118,12 +122,14 @@
     var years = list.map(function (l) { return l.year; }).filter(function (y, i, a) { return a.indexOf(y) === i; }).sort();
     var cur = yearFilter[slug] || 0;
     var h = '<div class="wrap"><div class="crumbs"><a href="#/archives">Archives</a> &rsaquo; ' + esc(s.name) + "</div>";
-    h += '<div class="hero left"><h1>' + esc(s.name) + "</h1><p>" + list.length + " cours archivés</p><div class=\"ornament\"></div></div>";
+    var lus = mine("fp-lus"), nlu = list.filter(function (l) { return lus[l.id]; }).length;
+    h += '<div class="hero left"><h1>' + esc(s.name) + "</h1><p>" + list.length + " cours archivés</p>" + prog(nlu, list.length) + '<div class="ornament"></div></div>';
     h += '<div class="years"><button data-y="0"' + (cur ? "" : ' class="on"') + ">Toutes</button>";
     years.forEach(function (y) { if (y) h += '<button data-y="' + y + '"' + (cur === y ? ' class="on"' : "") + ">" + yearLabel(y) + "</button>"; });
     h += "</div>";
     years.filter(function (y) { return !cur || y === cur; }).forEach(function (y) {
-      h += '<div class="year-h">' + yearLabel(y) + '</div><div class="cards">';
+      var ly = list.filter(function (l) { return l.year === y; }), ny = ly.filter(function (l) { return lus[l.id]; }).length;
+      h += '<div class="year-h">' + yearLabel(y) + (ny ? ' <small class="yr-lus">' + ny + "/" + ly.length + " lus</small>" : "") + '</div><div class="cards">';
       list.filter(function (l) { return l.year === y; }).forEach(function (l) { h += bubble("#/c/" + l.id, s.slug, l.title, l.summary); });
       h += "</div>";
     });
@@ -149,6 +155,8 @@
     var h = '<div class="wrap wide"><div class="hero"><img class="hero-logo" src="assets/logo.webp" alt="Lexico Magique"><p>La salle des archives</p><div class="ornament"></div></div>';
     h += '<div class="library">';
     var lus = mine("fp-lus"), favs = mine("fp-favs");
+    var last = lastRead(), ll = last && A.lessons.filter(function (l) { return l.id === last.id; })[0];
+    if (ll) h += '<a class="bubble resume" href="#/c/' + ll.id + '" data-resume><span class="emblem">' + icon((subj(ll.subject) || {}).slug || "_") + '</span><span class="txt"><small>Reprendre la lecture</small><strong>' + esc(ll.title) + "</strong><span>" + esc(ll.subject) + " · " + esc(yearLabel(ll.year)) + (last.p > .02 ? " · " + Math.round(last.p * 100) + " % lu" : "") + '</span></span><span class="chev">&rsaquo;</span></a>';
     var favList = A.lessons.filter(function (l) { return favs[l.id]; });
     function shelfBooks(list, base) {
       var o = "";
@@ -172,7 +180,18 @@
     h += '<section class="shelf"><a class="plaque" href="#/reglement"><span class="emblem">' + icon("reglement") + '</span><span><strong>Règlement</strong><small>Les règles de l\'école</small></span></a>' +
       '<div class="books"><a class="book tome" href="#/reglement" style="--h:170px;--w:64px;--c:#5b3a1e;--c2:#3a2412"><span class="band"></span><span class="spine-t">Règlement</span><span class="band b2"></span></a></div><div class="plank"></div></section>';
     main.innerHTML = h + "</div></div>";
+    var rs = main.querySelector("[data-resume]"); if (rs) rs.onclick = function () { try { sessionStorage.setItem("fp-resume", "1"); } catch (e) {} };
   }
+  function lastRead() { try { return JSON.parse(localStorage.getItem("fp-last") || "null"); } catch (e) { return null; } }
+  var readingId = "", readT = 0; // cours affiche : on retient la position de lecture
+  window.addEventListener("scroll", function () {
+    if (!readingId || readT) return;
+    readT = setTimeout(function () {
+      readT = 0; if (!readingId) return;
+      var max = document.documentElement.scrollHeight - innerHeight, p = max > 0 ? Math.min(1, scrollY / max) : 0;
+      try { localStorage.setItem("fp-last", JSON.stringify({ id: readingId, p: Math.round(p * 1000) / 1000 })); } catch (e) {}
+    }, 600);
+  }, { passive: true });
 
   /* ---------- Fiches de revision : synthese en 10 lignes + 10 questions (de la plus facile a la plus difficile) ---------- */
   var NIV = ["", "Facile", "Moyen", "Difficile"];
@@ -242,6 +261,8 @@
       '<div class="years"><a class="yr' + (cur ? "" : " on") + '" href="#/revisions">Toutes</a>' +
       subs.map(function (s) { return '<a class="yr' + (cur === s.slug ? " on" : "") + '" href="#/revisions/' + s.slug + '">' + esc(s.name) + "</a>"; }).join("") + "</div>" +
       '<input type="search" class="rev-search" placeholder="Rechercher un cours..." value="' + esc(revFilter) + '">';
+    h += '<div class="exam-cta">' + (cur ? '<a class="exam-btn" href="#/examen/' + cur + '">Examen blanc de ' + esc(bySlug(cur).name) + " &rsaquo;</a>" : "") +
+      '<a class="exam-btn" href="#/examen">Examen blanc toutes disciplines &rsaquo;</a><small>10 questions tirées au hasard dans les fiches, score sur 10.</small></div>';
     subs.filter(function (s) { return !cur || s.slug === cur; }).forEach(function (s) {
       var ls = A.lessons.filter(function (l) { return l.subject === s.name && l.fiche; });
       h += '<div class="year-h rev-h">' + esc(s.name) + ' <small>' + ls.length + '</small></div><div class="cards rev-cards">' +
@@ -254,6 +275,30 @@
       main.querySelectorAll(".rev-cards .bubble").forEach(function (b) { b.hidden = !!q && b.dataset.t.indexOf(q) < 0; });
     }
     se.oninput = f; f();
+  }
+  var examYear = 0;
+  function exam(slug) { // examen blanc : 10 questions au hasard dans les fiches (une discipline ou toutes)
+    var s = slug ? bySlug(slug) : null;
+    if (slug && !s) return notFound();
+    nav("revisions");
+    var pool = A.lessons.filter(function (l) { return l.fiche && l.fiche.q.length && (!s || l.subject === s.name); });
+    var years = pool.map(function (l) { return l.year; }).filter(function (y, i, a) { return y && a.indexOf(y) === i; }).sort();
+    if (examYear && years.indexOf(examYear) < 0) examYear = 0;
+    var qs = [];
+    pool.filter(function (l) { return !examYear || l.year === examYear; }).forEach(function (l) { l.fiche.q.forEach(function (q) { qs.push([q[0], q[1] + " (" + l.title + ")", q[2]]); }); });
+    for (var i = qs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = qs[i]; qs[i] = qs[j]; qs[j] = t; }
+    qs = qs.slice(0, 10).sort(function (a, b) { return (a[2] || 1) - (b[2] || 1); });
+    var key = "examen-" + (slug || "tout") + (examYear ? "-" + examYear : ""), name = s ? s.name : "Toutes disciplines";
+    var h = '<div class="wrap"><div class="crumbs"><a href="#/revisions">Fiches de révision</a> &rsaquo; Examen blanc</div>' +
+      '<div class="hero left"><h1>Examen blanc</h1><p>' + esc(name) + (examYear ? " · " + esc(yearLabel(examYear)) : "") + " · " + qs.length + ' questions tirées au hasard</p><div class="ornament"></div></div>' +
+      '<div class="years"><button data-y="0"' + (examYear ? "" : ' class="on"') + ">Toutes les années</button>" +
+      years.map(function (y) { return '<button data-y="' + y + '"' + (examYear === y ? ' class="on"' : "") + ">" + yearLabel(y) + "</button>"; }).join("") + "</div>";
+    h += qs.length ? reviseHtml({ id: key, fiche: { s: [], q: qs } }, true) + '<p class="rev-foot"><button type="button" class="print-btn" data-redraw>Nouveau tirage</button></p>' : '<p class="empty">Aucune question pour cette sélection.</p>';
+    main.innerHTML = h + "</div>";
+    bindRevise(main);
+    var qz = main.querySelector("[data-quiz]"); if (qz) qz.click();
+    main.querySelectorAll(".years button").forEach(function (b) { b.onclick = function () { examYear = +b.dataset.y; exam(slug); }; });
+    var rd = main.querySelector("[data-redraw]"); if (rd) rd.onclick = function () { exam(slug); window.scrollTo(0, 0); };
   }
   function revisionOne(id) {
     var l = A.lessons.filter(function (x) { return x.id === id; })[0];
@@ -268,7 +313,7 @@
   }
 
   /* Cours : grimoire ouvert (page gauche = fiche + sommaire, page droite = texte). */
-  function lesson(id) {
+  function lesson(id, sec) {
     var idx = -1;
     A.lessons.forEach(function (l, i) { if (l.id === id) idx = i; });
     if (idx < 0) return notFound();
@@ -278,7 +323,11 @@
     var tmp = document.createElement("div");
     tmp.innerHTML = body;
     var toc = [];
-    tmp.querySelectorAll(tmp.querySelector("h2") ? "h2" : "h3").forEach(function (hh, i) { hh.id = "sec-" + i; toc.push('<li><a href="#" data-sec="sec-' + i + '">' + esc(hh.textContent) + "</a></li>"); });
+    tmp.querySelectorAll(tmp.querySelector("h2") ? "h2" : "h3").forEach(function (hh, i) {
+      hh.id = "sec-" + i; toc.push('<li><a href="#" data-sec="sec-' + i + '">' + esc(hh.textContent) + "</a></li>");
+      hh.insertAdjacentHTML("beforeend", '<button type="button" class="sec-link" data-link="sec-' + i + '" title="Copier le lien vers ce passage" aria-label="Copier le lien vers ce passage">&para;</button>');
+    });
+    var note = mine("fp-notes")[l.id] || "";
     // lettrine seulement si le cours commence par un paragraphe d'introduction (jamais au milieu de la page)
     var fp = tmp.firstElementChild && tmp.firstElementChild.tagName === "P" ? tmp.firstElementChild : null, ft = fp ? fp.textContent.trim() : "";
     var dropCls = (!fp || ft.length < 80 || !/^[A-Za-zÀ-ÖØ-öø-ÿ]/.test(ft)) ? " no-drop" : "";
@@ -293,13 +342,14 @@
       (l.summary ? '<p class="summary">' + esc(l.summary) + "</p>" : "") +
       '<button type="button" class="print-btn">Imprimer / PDF</button>' +
       '<div class="lufav"><button type="button" data-lu aria-pressed="' + !!mine("fp-lus")[l.id] + '"></button><button type="button" data-fav aria-pressed="' + !!mine("fp-favs")[l.id] + '"></button></div>' +
+      '<details class="notes"' + (note ? " open" : "") + '><summary>Mes notes</summary><textarea rows="5" placeholder="Tes notes sur ce cours (gardées dans ce navigateur, imprimées avec le cours)">' + esc(note) + "</textarea><small></small></details>" +
       (toc.length ? '<div class="toc-h">Sommaire</div><ol class="toc">' + toc.join("") + "</ol>" : "") +
       (l.fiche ? '<div class="toc-h">Réviser</div><ul class="toc toc-rev"><li><a href="#" data-sec="rev-fiche">Fiche de révision</a></li><li><a href="#" data-sec="rev-q">Questions</a></li></ul>' : "") +
       '<div class="folio">' + (idx * 2 + 1) + "</div></div></aside>" +
       '<article class="page right"><div class="page-in md' + dropCls + '">' + tmp.innerHTML +
       '<div class="seal-row"><button type="button" class="edit-link seal-btn" data-kind="cours" data-target="' + esc(l.id) + '">' +
       '<span class="wax"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 3C11 4 6 10 5 20"/><path d="M20 3c-1 6-5 10-11 11M9 9l3 3"/></svg></span>' +
-      '<span class="lbl">Proposer une modification</span></button></div>' + '<div class="folio">' + (idx * 2 + 2) + "</div></div></article>" +
+      '<span class="lbl">Proposer une modification</span></button></div>' + '<div class="print-notes"' + (note ? "" : " hidden") + '><h2>Mes notes</h2><p>' + esc(note) + "</p></div>" + '<div class="folio">' + (idx * 2 + 2) + "</div></div></article>" +
       (prev && prev.subject === l.subject ? '<a class="ribbon r-prev" href="#/c/' + prev.id + '" title="' + esc(prev.title) + '"><span>&lsaquo; Précédent</span></a>' : "") +
       (next && next.subject === l.subject ? '<a class="ribbon r-next" href="#/c/' + next.id + '" title="' + esc(next.title) + '"><span>Suivant &rsaquo;</span></a>' : "") +
       "</div>";
@@ -321,6 +371,31 @@
     main.querySelectorAll("[data-sec]").forEach(function (a) {
       a.onclick = function (e) { e.preventDefault(); var t = document.getElementById(a.dataset.sec); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); };
     });
+    main.querySelectorAll("[data-link]").forEach(function (b) {
+      b.onclick = function () {
+        var url = location.href.split("#")[0] + "#/c/" + encodeURIComponent(l.id) + "/" + b.dataset.link;
+        function done(ok) { b.classList.add("ok"); b.title = ok ? "Lien copié" : url; setTimeout(function () { b.classList.remove("ok"); b.title = "Copier le lien vers ce passage"; }, 1600); }
+        if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { done(true); }, function () { prompt("Lien vers ce passage :", url); });
+        else prompt("Lien vers ce passage :", url);
+      };
+    });
+    var ta = main.querySelector(".notes textarea"), nt = 0, pn = main.querySelector(".print-notes");
+    if (ta) ta.oninput = function () {
+      pn.hidden = !ta.value.trim(); pn.querySelector("p").textContent = ta.value;
+      clearTimeout(nt); nt = setTimeout(function () {
+        var o = mine("fp-notes"); if (ta.value.trim()) o[l.id] = ta.value; else delete o[l.id];
+        try { localStorage.setItem("fp-notes", JSON.stringify(o)); ta.nextElementSibling.textContent = "Enregistré."; } catch (e) { ta.nextElementSibling.textContent = "Impossible d'enregistrer."; }
+      }, 500);
+    };
+    if (window.RWProfs && window.RWProfs.strip) window.RWProfs.strip(main.querySelector(".page.left .fiche"), l.subject); // professeurs de la discipline
+    var resume = ""; try { resume = sessionStorage.getItem("fp-resume"); sessionStorage.removeItem("fp-resume"); } catch (e) {}
+    var last = lastRead();
+    setTimeout(function () {
+      readingId = l.id;
+      if (sec) { var t = document.getElementById(sec); if (t) { t.scrollIntoView({ block: "start" }); t.classList.add("sec-hit"); } }
+      else if (resume && last && last.id === l.id && last.p > .02) window.scrollTo(0, Math.round(last.p * (document.documentElement.scrollHeight - innerHeight)));
+      else if (!last || last.id !== l.id) try { localStorage.setItem("fp-last", JSON.stringify({ id: l.id, p: 0 })); } catch (e) {}
+    }, 60);
     findInPage();
   }
   // Apres une recherche : surligne le premier passage trouve dans le cours et le fait defiler a l'ecran.
@@ -444,6 +519,7 @@
   function portalPage() { nav("portal"); window.RWStaff.portal(main); }
   function route() {
     var p = location.hash.replace(/^#\/?/, "").split("/");
+    readingId = "";
     document.documentElement.classList.toggle("fp-locked", !readers());
     if (!logged() || !p[0] || p[0] === "portail" || p[0] === "suggestions") portalPage();
     else if (p[0] === "gazette") gazettes();
@@ -452,10 +528,11 @@
     else if (p[0] === "atelier" && role() === "prof") portalPage();  // l'atelier : Gazette et Ministere seulement
     else if (p[0] === "atelier" && window.RWGazette) { nav("atelier"); window.RWGazette.page(main); }
     else if (p[0] === "d") discipline(decodeURIComponent(p[1] || ""));
-    else if (p[0] === "c") lesson(decodeURIComponent(p[1] || ""));
+    else if (p[0] === "c") lesson(decodeURIComponent(p[1] || ""), /^sec-\d+$/.test(p[2] || "") ? p[2] : "");
     else if (p[0] === "reglement") rules();
     else if (p[0] === "revisions") revisions(decodeURIComponent(p[1] || ""));
     else if (p[0] === "r") revisionOne(decodeURIComponent(p[1] || ""));
+    else if (p[0] === "examen") exam(decodeURIComponent(p[1] || ""));
     else if (p[0] === "professeurs" && window.RWProfs) { nav("profs"); window.RWProfs.page(main); }
     else notFound();
     $("#sidebar").classList.remove("open");
@@ -463,6 +540,8 @@
     main.focus({ preventScroll: true });
   }
   window.addEventListener("hashchange", route);
+  // Site installable (ecran d'accueil) et pages deja chargees lisibles hors ligne.
+  if ("serviceWorker" in navigator && window.isSecureContext) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
 
   /* ---------- Recherche ---------- */
   function norm(s) { return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }

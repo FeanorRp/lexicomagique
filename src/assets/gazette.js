@@ -1045,7 +1045,7 @@
       '<p class="gz-help">0 = la prochaine gazette sera le n°1.</p>' +
       '<div class="gz-btns"><button type="button" class="gz-aset">Fixer le numéro</button></div>' +
       '<label class="gz-f gz-wide">Webhook Discord (annonce de chaque gazette dans un salon)<input class="gz-hook" type="password" placeholder="https://discord.com/api/webhooks/..." autocomplete="off"></label>' +
-      '<div class="gz-btns"><button type="button" class="gz-hookset">Enregistrer le webhook</button><span class="gz-hookst gz-help"></span></div>' +
+      '<div class="gz-btns"><button type="button" class="gz-hookset">Enregistrer le webhook</button><button type="button" class="gz-hooktest">Tester</button><span class="gz-hookst gz-help"></span></div>' +
       '<p class="gz-help">Éditions publiées dans le jeu (la plus récente en haut) :</p><ul class="gz-eds gz-elist"></ul>' +
       '<p class="gz-amsg" role="status"></p></div></div></div></div></div></div>';
     var form = main.querySelector(".gz-form"), cv = main.querySelector(".gz-canvas"), g = cv.getContext("2d");
@@ -1388,6 +1388,12 @@
         amsg.textContent = "Enregistrement...";
         S.rpc("fp_gazette_set_webhook", { p_name: ses.name || "", p_password: ses.secret, p_url: u })
           .then(function () { f.value = ""; box.querySelector(".gz-hookst").textContent = u ? "Annonce Discord activée." : "Pas d'annonce Discord."; amsg.textContent = u ? "Webhook enregistré." : "Annonce Discord désactivée."; })
+          .catch(function (e) { amsg.textContent = "Erreur : " + e.message; });
+      };
+      box.querySelector(".gz-hooktest").onclick = function () {
+        amsg.textContent = "Envoi du message d'essai...";
+        S.rpc("fp_gazette_test_webhook", { p_name: ses.name || "", p_password: ses.secret })
+          .then(function () { amsg.textContent = "Message d'essai envoyé : vérifie le salon Discord."; })
           .catch(function (e) { amsg.textContent = "Erreur : " + e.message; });
       };
       box.querySelector(".gz-aset").onclick = function () {
