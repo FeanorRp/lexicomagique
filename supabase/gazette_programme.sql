@@ -1,10 +1,12 @@
 -- Lexico Magique : gazettes programmees + annonce Discord (a coller une fois dans Supabase > SQL Editor > Run,
 -- apres gazette_jeu.sql et gazette_retrait.sql).
--- AVANT : activer l'extension pg_cron (Supabase > Database > Extensions > pg_cron > Enable).
+-- pg_cron est active par le script (equivaut a Database > Extensions > pg_cron > Enable).
 --  * Publier maintenant : inchange (fp_gazette_publish), avec en plus l'annonce Discord si un webhook est enregistre.
 --  * Programmer : fp_gazette_schedule garde la gazette en attente ; une tache pg_cron la publie a l'heure dite
 --    (verification chaque minute). 10 gazettes en attente au plus, 60 jours a l'avance au plus.
 --  * Webhook Discord : enregistre par le Ministere depuis l'Atelier (jamais renvoye au navigateur).
+
+create extension if not exists pg_cron;
 
 -- Qui publie : mot de passe Gazette ou Ministere (pas le code professeur).
 create or replace function private.gz_who(p_role text, p_name text, p_secret text)
@@ -210,6 +212,7 @@ create table if not exists private.gz_queue (
   error text,
   created_at timestamptz not null default now()
 );
+alter table private.gz_queue enable row level security;
 
 create or replace function public.fp_gazette_schedule(p_role text, p_name text, p_secret text, p_journal text,
                                                       p_num text, p_title text, p_ticker text,
