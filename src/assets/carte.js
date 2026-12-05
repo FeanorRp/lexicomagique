@@ -438,7 +438,7 @@
     fit(); window.addEventListener("resize", fit);
     // boucle des volets : le lieu se dessine a l'encre, reste, s'efface, puis le suivant se dessine.
     // gauche et droite sont decales d'un demi-cycle et de 3 lieux (jamais le meme lieu des deux cotes).
-    var IN = 3600, HOLD = 4800, OUT = 1600; // un nouveau lieu toutes les 10 s par volet
+    var IN = 3600, HOLD = 3800, OUT = 1600; // dessin 3,6 s + lieu complet 3,8 s + effacement 1,6 s = 9 s par volet
     function prep(g) {
       var i = 0, last = 0;
       g.querySelectorAll("path").forEach(function (p) {
