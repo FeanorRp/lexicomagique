@@ -984,3 +984,44 @@ html.fp-calme *, html.fp-calme *::before, html.fp-calme *::after {
 html.fp-calme #dust { display: none; }
 .theme-menu .tm-calm { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); margin-top: 4px; padding: 8px 10px 4px; font-size: 14px; cursor: pointer; }
 .md mark.hl.find { background: rgba(212, 176, 98, .6); box-shadow: 0 0 0 3px rgba(212, 176, 98, .25); border-radius: 2px; }
+.gz .gz-sched { align-items: flex-end; }
+
+/* Cours lus et favoris */
+.lufav { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
+.lufav button { background: none; border: 1px solid currentColor; color: inherit; opacity: .75; padding: 4px 10px; cursor: pointer; font: 12px Cinzel, serif; letter-spacing: .06em; }
+.lufav button.on { opacity: 1; color: var(--gold); border-color: var(--gold); }
+.book.lu::after { content: "¹3"; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font: 700 11px Cinzel, serif; color: #e9cd84; text-shadow: 0 1px 2px #000; }
+.book.lu { filter: saturate(.75); }
+.book.fav { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35), 0 0 0 1px #e9cd84, 0 0 10px rgba(233, 205, 132, .45); }
+.shelf-fav .plaque { cursor: default; }
+.bubble.is-lu .txt strong::after { content: " ¹3"; color: var(--gold); font-size: .85em; }
+.bubble.is-fav .txt strong::before { content: "°5 "; color: var(--gold); }
+/* Mode quiz des fiches */
+.rev-tools { gap: 8px; align-items: center; }
+.quiz-best { margin-right: auto; font: italic 13px "EB Garamond", serif; color: var(--muted); }
+.quiz-ans { grid-column: 2; display: flex; gap: 8px; margin-top: 6px; }
+.quiz-ans button, .quiz-res button { font: 12px Cinzel, serif; padding: 3px 12px; cursor: pointer; color: var(--accent); background: transparent; border: 1px solid var(--line); border-radius: 12px; }
+.quiz-ans [data-ok] { border-color: #4f8a5b; } .quiz-ans [data-ko] { border-color: #a8342a; }
+.rev-q li.q-ok { background: rgba(79, 138, 91, .22); } .rev-q li.q-ko { background: rgba(168, 52, 42, .2); }
+.rev-q li.q-ok .rev-niv::after, .rev-q li.q-ko .rev-niv::after { display: block; margin-top: 4px; font-size: 9px; }
+.rev-q li.q-ok .rev-niv::after { content: "Su"; color: #6fae7c; } .rev-q li.q-ko .rev-niv::after { content: "À revoir"; color: #d0675b; }
+.quiz-res { margin: 0 0 10px; padding: 8px 12px; border: 1px solid var(--gold); text-align: center; font-size: 17px; }
+/* Taille du texte et police lisible */
+.theme-menu .tm-txt { display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--line); margin-top: 4px; padding: 8px 10px 4px; font-size: 14px; }
+.theme-menu .tm-txt span { margin-right: auto; }
+.theme-menu .tm-txt button { width: auto; padding: 2px 8px; font: 12px Cinzel, serif; border: 1px solid var(--line); background: none; color: inherit; cursor: pointer; }
+.theme-menu .tm-txt button.on { border-color: var(--gold); color: var(--gold); }
+.theme-menu .tm-lis { border-top: 0; margin-top: 0; }
+html.fp-txt-l .md :is(p, li, dd, blockquote) { font-size: 21px; }
+html.fp-txt-xl .md :is(p, li, dd, blockquote) { font-size: 23.5px; }
+html.fp-txt-l .md table { font-size: 19px; } html.fp-txt-xl .md table { font-size: 21px; }
+html.fp-txt-l :is(.rev-syn, .rev-q details summary, .rev-r) { font-size: 18px; }
+html.fp-txt-xl :is(.rev-syn, .rev-q details summary, .rev-r) { font-size: 20px; }
+html.fp-lisible body, html.fp-lisible .md :is(p, li, dd, blockquote, td), html.fp-lisible :is(.rev-syn, .rev-q summary, .rev-r) { font-family: "Atkinson Hyperlegible", Verdana, sans-serif; }
+html.fp-lisible .md :is(p, li, dd, blockquote) { line-height: 1.7; letter-spacing: .01em; }
+/* Scenes de disciplines : plumes et fantome qui flottent, armoire qui tremble */
+.mm-float { animation: mmFloat 3.6s ease-in-out infinite; }
+.mm-shake { animation: mmShake 2.8s steps(2) infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes mmFloat { 50% { transform: translateY(-4px); } }
+@keyframes mmShake { 0%, 70%, 100% { transform: none; } 80% { transform: rotate(-2deg); } 90% { transform: rotate(2deg); } }
+html.fp-calme .mm-float, html.fp-calme .mm-shake { animation: none; }

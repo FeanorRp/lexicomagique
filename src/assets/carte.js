@@ -53,7 +53,7 @@
   }
   // etiquette manuscrite : chaque lettre est un tspan qui s'ecrit a son tour (delai croissant d'une etiquette a l'autre)
   var LBL = 0;
-  var GO = {"Cachots": "d/potions", "CACHOTS": "d/potions", "Salle des potions": "d/potions", "Potions": "d/potions", "Serres": "d/botanique", "Tour d'astronomie": "d/divination", "TOUR D'ASTRONOMIE": "d/divination", "Salle des cartes célestes": "d/divination", "Bibliothèque": "archives", "BIBLIOTHÈQUE": "archives", "Salle de lecture": "archives", "Réserve": "archives", "Salle des archives": "archives", "Grande Salle": "professeurs", "GRANDE SALLE": "professeurs", "Table des professeurs": "professeurs", "Tableau d'affichage": "reglement", "Volière": "gazette", "VOLIÈRE": "gazette", "Courrier": "gazette", "Salle commune": "revisions", "SALLE COMMUNE": "revisions", "Dortoir": "revisions"}; // lieu -> page des archives
+  var GO = {"Cachots": "d/potions", "CACHOTS": "d/potions", "Salle des potions": "d/potions", "Potions": "d/potions", "Serres": "d/botanique", "Tour d'astronomie": "d/divination", "TOUR D'ASTRONOMIE": "d/divination", "Salle des cartes célestes": "d/divination", "Bibliothèque": "archives", "BIBLIOTHÈQUE": "archives", "Salle de lecture": "archives", "Réserve": "archives", "Salle des archives": "archives", "Grande Salle": "professeurs", "GRANDE SALLE": "professeurs", "Table des professeurs": "professeurs", "Tableau d'affichage": "reglement", "Volière": "gazette", "VOLIÈRE": "gazette", "Courrier": "gazette", "Salle commune": "revisions", "SALLE COMMUNE": "revisions", "Dortoir": "revisions", "MÉTAMORPHOSE": "d/metamorphose", "Salle de métamorphose": "d/metamorphose", "SORTILÈGES": "d/sortilege", "Salle des sortilèges": "d/sortilege", "DÉFENSE": "d/defense-contre-les-forces-du-mal", "Salle de défense": "d/defense-contre-les-forces-du-mal", "HISTOIRE": "d/histoire-de-la-magie", "Salle d'histoire": "d/histoire-de-la-magie", "PARC": "d/etude-des-creatures-magiques", "Enclos des créatures": "d/etude-des-creatures-magiques", "Lisière de la forêt": "d/etude-des-creatures-magiques"}; // lieu -> page des archives
   function lab(x, y, t, size, rot, caps) {
     var base = .9 + Math.min(LBL++ * .12, 1.6), inner = "";
     for (var j = 0; j < t.length; j++) inner += '<tspan class="mm-ch" style="animation-delay:' + (base + j * .04).toFixed(2) + 's">' + t.charAt(j) + "</tspan>";
@@ -86,7 +86,7 @@
       '<text x="' + x + '" y="' + (y - r - 6) + '" class="mm-lab" style="font-size:7px">N</text>';
   }
   // scenes des volets : chaque lieu est un plan complet (170 x 442) ; la boucle les fait defiler
-  var SC = ["ouest", "salle", "astro", "commune", "est", "cachots", "infirmerie", "biblio", "voliere"];
+  var SC = ["ouest", "salle", "metamorphose", "astro", "sortileges", "commune", "est", "defense", "cachots", "infirmerie", "histoire", "biblio", "creatures", "voliere"];
   function scene(name) {
     LBL = 0;
     var s = SCENES[name](), R = rng(11 + SC.indexOf(name) * 12);
@@ -235,6 +235,99 @@
     s += '<path d="M28 334 h36" class="mm-thin" style="stroke-width:3"/><circle cx="46" cy="346" r="3" class="mm-thin"/><path d="M28 372 h58 M28 380 h58" class="mm-hatch" stroke-dasharray="2 1.5"/>';
     for (var b = 0; b < 12; b++) s += '<circle cx="' + (115 + (b % 4) * 10) + '" cy="' + (332 + Math.floor(b / 4) * 18) + '" r="2.6" class="mm-thin"/><path d="M' + (115 + (b % 4) * 10) + " " + (329.4 + Math.floor(b / 4) * 18) + ' v-3" class="mm-thin"/>';
     s += lab(57, 404, "Bureau", 7.5) + lab(57, 413, "de l'infirmière", 6.5) + lab(129, 404, "Potions", 7.5) + lab(129, 413, "de soin", 6.5);
+    return s;
+  };
+  // salles de classe : rangees de pupitres (n rangees de 2 x k places)
+  function desks(x, y, rows, k, gap) {
+    var s = "";
+    for (var r = 0; r < rows; r++) for (var c = 0; c < 2; c++) {
+      var dx = x + c * (k * 11 + 14), dy = y + r * gap;
+      s += '<path d="M' + dx + " " + dy + " h" + (k * 11) + " v6 h-" + (k * 11) + ' Z" class="mm-thin"/>';
+      for (var i = 0; i < k; i++) s += '<circle cx="' + (dx + 5.5 + i * 11) + '" cy="' + (dy + 10) + '" r="1.6" class="mm-thin"/>';
+    }
+    return s;
+  }
+  SCENES.metamorphose = function () {
+    var s = lab(85, 22, "MÉTAMORPHOSE", 8, 0, true) + flourish(85, 29, 26);
+    s += dl("M70 46 H18 V262 H152 V46 H100") + '<path d="M70 46 q2 10 12 12 M100 46 q-2 10 -12 12" class="mm-thin"/>';
+    // bureau du professeur, chat tigre sur le bureau, tableau
+    s += '<path d="M40 232 H130" class="mm-thin" style="stroke-width:2"/><path d="M58 214 h54 v10 h-54 Z" class="mm-thin"/>';
+    s += '<ellipse cx="100" cy="210" rx="5" ry="3" style="fill:var(--encre)"/><path d="M104 208 l2 -3 l1 3 M96 208 l-2 -3 l-1 3 M95 211 q-6 2 -8 -3" class="mm-thin"/>';
+    s += desks(26, 80, 5, 4, 24) + lab(85, 246, "Salle de métamorphose", 7.5);
+    // cages : la souris devient tasse
+    s += dl("M18 290 H152 V396 H18 Z");
+    [[40, 330], [85, 330], [130, 330]].forEach(function (p, i) {
+      s += '<path d="M' + (p[0] - 12) + " " + (p[1] - 16) + " h24 v28 h-24 Z" + '" class="mm-thin"/>';
+      for (var b = 1; b < 4; b++) s += '<path d="M' + (p[0] - 12 + b * 6) + " " + (p[1] - 16) + ' v28" class="mm-hatch"/>';
+      s += i === 0 ? '<ellipse cx="' + p[0] + '" cy="' + (p[1] + 6) + '" rx="4" ry="2.4" style="fill:var(--encre)"/><path d="M' + (p[0] + 4) + " " + (p[1] + 6) + ' q5 1 6 -3" class="mm-thin"/>' :
+        i === 1 ? spiral(p[0], p[1] + 2, 7) : '<path d="M' + (p[0] - 5) + " " + (p[1]) + " h10 v8 q0 3 -3 3 h-4 q-3 0 -3 -3 Z M" + (p[0] + 5) + " " + (p[1] + 2) + ' q4 0 4 3 q0 3 -4 3" class="mm-thin"/>';
+    });
+    s += '<path d="M54 330 h12 l-3 -2 M101 330 h12 l-3 -2" class="mm-thin"/>' + lab(85, 372, "souris, tourbillon, tasse", 6.5) + lab(85, 410, "Ménagerie", 7.5);
+    s += steps(36, 280, 4, 0, "eleve") + compass(140, 424, 7);
+    return s;
+  };
+  SCENES.sortileges = function () {
+    var s = lab(85, 22, "SORTILÈGES", 8, 0, true) + flourish(85, 29, 24), R = rng(73);
+    // salle en gradins : arcs concentriques autour de l'estrade
+    s += dl("M18 46 H152 V300 H100 M70 300 H18 Z".replace(" Z", " V46"));
+    s += '<path d="M60 76 h50 v14 h-50 Z" class="mm-thin"/><path d="M78 70 h14" class="mm-thin" style="stroke-width:3"/>';
+    for (var g = 0; g < 5; g++) s += '<path d="M' + (28 - g * 0) + " " + (118 + g * 30) + " Q85 " + (150 + g * 30) + " " + 142 + " " + (118 + g * 30) + '" class="mm-thin"' + (g % 2 ? ' stroke-dasharray="4 2"' : "") + "/>";
+    // plumes qui flottent (Wingardium)
+    for (var k = 0; k < 7; k++) { var x = r1(36 + R() * 98), y = r1(110 + R() * 150); s += '<g class="mm-float" style="animation-delay:' + r1(k * .4) + 's"><path d="M' + x + " " + y + " q4 -6 10 -8 q-2 6 -10 8 l9 -7" + '" class="mm-thin"/></g>'; }
+    s += lab(85, 286, "Salle des sortilèges", 8);
+    s += '<path d="M70 300 q2 10 12 12 M100 300 q-2 10 -12 12" class="mm-thin"/>';
+    // couloir des charmes et piles de livres
+    s += dl("M70 312 V336 M100 312 V336");
+    for (var b = 0; b < 4; b++) s += '<path d="M' + (24 + b * 8) + " " + (360 - b * 3) + " h7 v" + (30 + b * 3) + ' h-7 Z" class="mm-thin"/><path d="M' + (124 + b * 8) + " " + (352 + b * 4) + " h7 v" + (38 - b * 4) + ' h-7 Z" class="mm-thin"/>';
+    s += lab(85, 356, "Couloir des charmes", 7) + steps(80, 424, 5, 0, "prof");
+    return s;
+  };
+  SCENES.defense = function () {
+    var s = lab(85, 22, "DÉFENSE", 8, 0, true) + flourish(85, 29, 22);
+    s += dl("M70 46 H18 V250 H152 V46 H100") + '<path d="M70 46 q2 10 12 12 M100 46 q-2 10 -12 12" class="mm-thin"/>';
+    // squelette de dragon suspendu
+    s += '<path d="M40 74 q45 -12 90 0 M50 72 v10 M62 70 v12 M74 69 v13 M86 68 v13 M98 69 v13 M110 70 v12 M122 72 v10 M130 74 q12 -2 16 6 l-6 -2" class="mm-thin"/>';
+    s += desks(26, 104, 4, 4, 26) + lab(85, 222, "Salle de défense", 8.5);
+    // armoire tremblante (epouvantard) et mannequins d'entrainement
+    s += dl("M18 270 H152 V392 H18 Z");
+    s += '<g class="mm-shake"><path d="M30 290 h24 v40 h-24 Z M42 290 v40" class="mm-thin"/></g><circle cx="39" cy="312" r=".9" style="fill:var(--encre)"/><circle cx="45" cy="312" r=".9" style="fill:var(--encre)"/>';
+    s += lab(42, 346, "Armoire", 7) + lab(42, 355, "à épouvantard", 6.5);
+    [[100, 300], [130, 300], [115, 340]].forEach(function (p) { s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4" class="mm-thin"/><path d="M' + p[0] + " " + (p[1] + 4) + " v16 M" + (p[0] - 8) + " " + (p[1] + 9) + " h16 M" + (p[0] - 5) + " " + (p[1] + 26) + " l5 -6 l5 6" + '" class="mm-thin"/>'; });
+    s += lab(115, 380, "Duel", 7.5) + steps(60, 424, 4, 0, "prefet");
+    return s;
+  };
+  SCENES.histoire = function () {
+    var s = lab(85, 22, "HISTOIRE", 8, 0, true) + flourish(85, 29, 22), R = rng(89);
+    s += dl("M70 46 H18 V270 H152 V46 H100") + '<path d="M70 46 q2 10 12 12 M100 46 q-2 10 -12 12" class="mm-thin"/>';
+    // le professeur fantome traverse le tableau
+    s += '<path d="M36 64 H134" class="mm-thin" style="stroke-width:3"/><g class="mm-float"><path d="M78 96 q7 -22 14 0 q0 8 -3 10 l-2 -3 l-2 3 l-2 -3 l-2 3 q-3 -2 -3 -10 Z" class="mm-thin" stroke-dasharray="2 1.5"/></g>';
+    s += desks(26, 118, 4, 4, 30) + lab(85, 254, "Salle d'histoire", 8.5);
+    // frise des grandes dates et cartes anciennes
+    s += dl("M18 294 H152 V400 H18 Z") + '<path d="M28 314 H142" class="mm-thin" style="stroke-width:1.8"/>';
+    for (var t = 0; t < 7; t++) { var x = 32 + t * 18; s += '<path d="M' + x + ' 309 v10" class="mm-thin"/>' + '<text x="' + x + '" y="330" class="mm-lab" style="font-size:5px">' + (1289 + t * 113) + "</text>"; }
+    s += '<path d="M34 344 h40 v34 h-40 Z M96 344 h40 v34 h-40 Z" class="mm-thin"/>';
+    for (var k = 0; k < 8; k++) s += '<path d="M' + r1(38 + R() * 30) + " " + r1(350 + R() * 22) + ' l4 1" class="mm-hatch"/><path d="M' + r1(100 + R() * 30) + " " + r1(350 + R() * 22) + ' l3 -2" class="mm-hatch"/>';
+    s += lab(85, 416, "Frise des siècles", 7.5) + steps(30, 288, 3, 0, "eleve");
+    return s;
+  };
+  SCENES.creatures = function () {
+    var s = lab(85, 22, "PARC", 8, 0, true) + flourish(85, 29, 18), R = rng(97);
+    // lisiere de la foret : arbres
+    for (var k = 0; k < 22; k++) { var x = r1(12 + R() * 146), y = r1(44 + R() * 70); s += '<circle cx="' + x + '" cy="' + y + '" r="' + r1(5 + R() * 4) + '" class="mm-thin"/><path d="M' + x + " " + y + ' v3" class="mm-hatch"/>'; }
+    s += lab(85, 128, "Lisière de la forêt", 7.5);
+    // cabane du garde-chasse et potager de citrouilles
+    s += dl("M22 160 H66 V200 H22 Z") + '<path d="M18 160 L44 142 L70 160" class="mm-thin"/><path d="M60 146 v-8 h4 v11" class="mm-thin"/>';
+    for (var c = 0; c < 6; c++) s += '<circle cx="' + (24 + (c % 3) * 12) + '" cy="' + (218 + Math.floor(c / 3) * 11) + '" r="4" class="mm-thin"/>';
+    s += lab(44, 250, "Cabane", 7);
+    // enclos et creature ailee
+    s += '<path d="M92 160 h60 v70 h-60 Z" class="mm-thin" stroke-dasharray="4 2"/>';
+    s += '<ellipse cx="122" cy="200" rx="12" ry="6" style="fill:var(--encre)"/><path d="M114 196 q-10 -18 6 -10 M128 196 q10 -18 -6 -10 M134 198 l8 -4 l-2 5 M110 202 l-6 6" class="mm-thin"/>';
+    s += lab(122, 246, "Enclos des créatures", 7);
+    // lac, sentier vers le chateau
+    s += '<path d="M18 300 q30 -16 66 -4 q40 12 70 -6 v60 q-36 16 -70 4 q-34 -12 -66 6 Z" class="mm-thin"/>';
+    for (var w = 0; w < 8; w++) s += '<path d="M' + r1(30 + R() * 110) + " " + r1(312 + R() * 36) + ' q3 -2 6 0" class="mm-hatch"/>';
+    s += lab(85, 330, "Lac", 8.5) + dl("M85 236 C85 262 140 270 150 290", 4) + dl("M85 370 V432", 4);
+    s += steps(78, 424, 4, 0, "prof") + compass(30, 410, 7);
     return s;
   };
   SCENES.voliere = function () {

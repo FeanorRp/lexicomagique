@@ -471,7 +471,7 @@
       (staff ? "" : " Le Ministère de la Magie valide ensuite les propositions.") + "</p>";
     h += '<h2 class="rules-h" id="ptPending">En attente (' + r.pending.length + ")</h2>";
     if (!r.pending.length) h += '<p class="empty adm-empty">Aucune suggestion en attente.</p>';
-    if (staff) h = tokenNotice(r) + h;
+    if (staff) { h = tokenNotice(r) + h; try { sessionStorage.setItem("fp-token", JSON.stringify({ token_expiry: r.token_expiry, token_status: r.token_status })); } catch (e) {} }
     r.pending.forEach(function (s) {
       var isNew = s.kind === "nouveau", isRules = s.kind === "reglement", nc = isNew ? parseNew(s.content) : null;
       var cur = currentText(s.kind, s.target), prop = isRules ? prettyJson(s.content) : s.content;
@@ -728,5 +728,7 @@
     };
   }
 
-  window.RWStaff = { portal: portal, decorateLesson: decorateLesson, rpc: rpc, modal: modal, session: function () { return session(); } };
+  // avertissement du jeton (memorise a la connexion staff) : repris dans l'Atelier, la ou on publie
+  function tokenWarn() { try { var t = JSON.parse(sessionStorage.getItem("fp-token") || "null"); return t ? tokenNotice(t).replace(/<p class="pt-token-ok">.*<\/p>/, "") : ""; } catch (e) { return ""; } }
+  window.RWStaff = { tokenWarn: tokenWarn, portal: portal, decorateLesson: decorateLesson, rpc: rpc, modal: modal, session: function () { return session(); } };
 })();

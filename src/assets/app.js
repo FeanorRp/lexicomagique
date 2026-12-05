@@ -101,8 +101,12 @@
     });
     $("#nav").innerHTML = h;
   }
+  /* Cours lus et favoris : gardes dans ce navigateur seulement. */
+  function mine(k) { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) { return {}; } }
+  function mineSet(k, id, on) { var o = mine(k); if (on) o[id] = 1; else delete o[id]; try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }
   function bubble(href, slug, title, sub) {
-    return '<a class="bubble" href="' + href + '"><span class="emblem">' + icon(slug) + '</span><span class="txt"><strong>' + esc(title) + "</strong>" + (sub ? "<span>" + esc(sub) + "</span>" : "") + '</span><span class="chev">&rsaquo;</span></a>';
+    var cid = /^#\/c\//.test(href) ? href.slice(4) : "", lu = cid && mine("fp-lus")[cid], fav = cid && mine("fp-favs")[cid];
+    return '<a class="bubble' + (lu ? " is-lu" : "") + (fav ? " is-fav" : "") + '" href="' + href + '"><span class="emblem">' + icon(slug) + '</span><span class="txt"><strong>' + esc(title) + "</strong>" + (sub ? "<span>" + esc(sub) + "</span>" : "") + '</span><span class="chev">&rsaquo;</span></a>';
   }
 
   var yearFilter = {};
@@ -144,18 +148,26 @@
     nav("home");
     var h = '<div class="wrap wide"><div class="hero"><img class="hero-logo" src="assets/logo.webp" alt="Lexico Magique"><p>La salle des archives</p><div class="ornament"></div></div>';
     h += '<div class="library">';
-    A.subjects.forEach(function (s, si) {
-      var base = LEATHER[si % LEATHER.length];
-      var list = A.lessons.filter(function (l) { return l.subject === s.name; });
-      h += '<section class="shelf"><a class="plaque" href="#/d/' + s.slug + '"><span class="emblem">' + icon(s.slug) + '</span><span><strong>' + esc(s.name) + "</strong><small>" + s.count + " volumes</small></span></a>";
-      h += '<div class="books">';
+    var lus = mine("fp-lus"), favs = mine("fp-favs");
+    var favList = A.lessons.filter(function (l) { return favs[l.id]; });
+    function shelfBooks(list, base) {
+      var o = "";
       list.forEach(function (l) {
         var k = hash(l.id), hgt = 132 + (k % 5) * 9, wid = 30 + (k % 3) * 6, tone = 0.8 + ((k >> 3) % 5) * 0.09;
         var c = shade(base, tone);
-        h += '<a class="book" href="#/c/' + l.id + '" title="' + esc(l.title + " - " + yearLabel(l.year)) + '" style="--h:' + hgt + "px;--w:" + wid + "px;--c:" + c + ";--c2:" + shade(base, tone * 0.62) + '">' +
+        o += '<a class="book' + (lus[l.id] ? " lu" : "") + (favs[l.id] ? " fav" : "") + '" href=""#/c/' + l.id + '" title="' + esc(l.title + " - " + yearLabel(l.year)) + '" style="--h:' + hgt + "px;--w:" + wid + "px;--c:" + c + ";--c2:" + shade(base, tone * 0.62) + '">' +
           '<span class="band"></span><span class="spine-t">' + esc(l.title) + '</span><span class="yr">' + (l.year || "") + '</span><span class="band b2"></span></a>';
       });
-      h += '</div><div class="plank"></div></section>';
+      return o;
+    }
+    if (favList.length) h += '<section class="shelf shelf-fav"><div class="plaque"><span class="emblem">&#9733;</span><span><strong>Mes favoris</strong><small>' + favList.length + " volume" + (favList.length > 1 ? "s" : "") + "</small></span></div>" +
+      '<div class="books">' + shelfBooks(favList, "#6b4a12") + '</div><div class="plank"></div></section>';
+    A.subjects.forEach(function (s, si) {
+      var base = LEATHER[si % LEATHER.length];
+      var list = A.lessons.filter(function (l) { return l.subject === s.name; });
+      var nlu = list.filter(function (l) { return lus[l.id]; }).length;
+      h += '<section class="shelf"><a class="plaque" href="#/d/' + s.slug + '"><span class="emblem">' + icon(s.slug) + '</span><span><strong>' + esc(s.name) + "</strong><small>" + s.count + " volumes" + (nlu ? " · " + nlu + " lu" + (nlu > 1 ? "s" : "") : "") + "</small></span></a>";
+      h += '<div class="books">' + shelfBooks(list, base) + '</div><div class="plank"></div></section>';
     });
     h += '<section class="shelf"><a class="plaque" href="#/reglement"><span class="emblem">' + icon("reglement") + '</span><span><strong>Règlement</strong><small>Les règles de l\'école</small></span></a>' +
       '<div class="books"><a class="book tome" href="#/reglement" style="--h:170px;--w:64px;--c:#5b3a1e;--c2:#3a2412"><span class="band"></span><span class="spine-t">Règlement</span><span class="band b2"></span></a></div><div class="plank"></div></section>';
@@ -170,8 +182,8 @@
     return '<section class="revise' + (alone ? " alone" : "") + '">' +
       (f.s.length ? '<div class="rev-card" id="rev-fiche"><h2><span class="rev-ico">' + icon("revisions") + "</span>Fiche de révision</h2>" +
         '<ol class="rev-syn">' + f.s.map(function (x) { return "<li>" + inl(x) + "</li>"; }).join("") + "</ol></div>" : "") +
-      (f.q.length ? '<div class="rev-card" id="rev-q"><h2><span class="rev-ico">?</span>Questions <small>de la plus facile à la plus difficile</small></h2>' +
-        '<div class="rev-tools"><button type="button" data-revall>Tout afficher</button></div><ol class="rev-q">' + f.q.map(function (q) {
+      (f.q.length ? '<div class="rev-card" id="rev-q" data-qid="' + esc(l.id) + '"><h2><span class="rev-ico">?</span>Questions <small>de la plus facile à la plus difficile</small></h2>' +
+        '<div class="rev-tools"><span class="quiz-best"></span><button type="button" data-quiz>Mode quiz</button><button type="button" data-revall>Tout afficher</button></div><p class="quiz-res" hidden></p><ol class="rev-q">' + f.q.map(function (q) {
           var n = Math.max(1, Math.min(3, q[2] || 1));
           return '<li class="niv-' + n + '"><span class="rev-niv">' + NIV[n] + '</span><details><summary>' + inl(q[0]) + '</summary><p class="rev-r">' + inl(q[1]) + "</p></details></li>";
         }).join("") + "</ol></div>" : "") + "</section>";
@@ -182,6 +194,42 @@
         var ds = b.closest(".rev-card").querySelectorAll("details"), open = !Array.prototype.every.call(ds, function (d) { return d.open; });
         ds.forEach(function (d) { d.open = open; }); b.textContent = open ? "Tout masquer" : "Tout afficher";
       };
+    });
+    /* Mode quiz : on revele chaque reponse puis on dit si on la savait ; meilleur score garde ici. */
+    root.querySelectorAll("[data-quiz]").forEach(function (b) {
+      var card = b.closest(".rev-card"), key = "fp-quiz-" + card.dataset.qid, items = card.querySelectorAll(".rev-q > li");
+      var best = card.querySelector(".quiz-best"), res = card.querySelector(".quiz-res"), all = card.querySelector("[data-revall]");
+      var n = items.length, score = 0, done = 0;
+      function showBest() { var v = localStorage.getItem(key); best.textContent = v !== null ? "Meilleur score : " + v + "/" + n : ""; }
+      function finish() {
+        var v = +(localStorage.getItem(key) || -1), rec = score > v;
+        if (rec) try { localStorage.setItem(key, String(score)); } catch (e) {}
+        res.hidden = false;
+        res.innerHTML = "<strong>Score : " + score + "/" + n + "</strong>" + (rec ? " · nouveau record" : "") + ' <button type="button" data-qagain>Recommencer</button>';
+        res.querySelector("[data-qagain]").onclick = start; showBest();
+      }
+      function start() {
+        score = 0; done = 0; card.classList.add("quizzing"); res.hidden = true; all.hidden = true; b.textContent = "Quitter le quiz";
+        items.forEach(function (li) {
+          li.classList.remove("q-ok", "q-ko"); var d = li.querySelector("details"); d.open = false;
+          var old = li.querySelector(".quiz-ans"); if (old) old.remove();
+          var a = document.createElement("div"); a.className = "quiz-ans"; a.hidden = true;
+          a.innerHTML = '<button type="button" data-ok>Je savais</button><button type="button" data-ko>Je ne savais pas</button>';
+          li.appendChild(a);
+          d.ontoggle = function () { if (d.open && !li.classList.contains("q-ok") && !li.classList.contains("q-ko")) a.hidden = false; };
+          a.onclick = function (e) {
+            var ok = e.target.closest("[data-ok]"), ko = e.target.closest("[data-ko]"); if (!ok && !ko) return;
+            li.classList.add(ok ? "q-ok" : "q-ko"); if (ok) score++; done++; a.remove();
+            if (done === n) finish();
+          };
+        });
+      }
+      function stop() {
+        card.classList.remove("quizzing"); res.hidden = true; all.hidden = false; b.textContent = "Mode quiz";
+        items.forEach(function (li) { li.classList.remove("q-ok", "q-ko"); var a = li.querySelector(".quiz-ans"); if (a) a.remove(); li.querySelector("details").ontoggle = null; });
+      }
+      b.onclick = function () { if (card.classList.contains("quizzing")) stop(); else start(); };
+      showBest();
     });
   }
   var revFilter = "";
@@ -244,6 +292,7 @@
       (l.updated ? "<dt>Mis à jour</dt><dd>" + esc(l.updated.split("-").reverse().join("/")) + "</dd>" : "") + "</dl>" +
       (l.summary ? '<p class="summary">' + esc(l.summary) + "</p>" : "") +
       '<button type="button" class="print-btn">Imprimer / PDF</button>' +
+      '<div class="lufav"><button type="button" data-lu aria-pressed="' + !!mine("fp-lus")[l.id] + '"></button><button type="button" data-fav aria-pressed="' + !!mine("fp-favs")[l.id] + '"></button></div>' +
       (toc.length ? '<div class="toc-h">Sommaire</div><ol class="toc">' + toc.join("") + "</ol>" : "") +
       (l.fiche ? '<div class="toc-h">Réviser</div><ul class="toc toc-rev"><li><a href="#" data-sec="rev-fiche">Fiche de révision</a></li><li><a href="#" data-sec="rev-q">Questions</a></li></ul>' : "") +
       '<div class="folio">' + (idx * 2 + 1) + "</div></div></aside>" +
@@ -262,6 +311,12 @@
     main.innerHTML = h + "</div>";
     if (window.RWStaff && window.RWStaff.decorateLesson) window.RWStaff.decorateLesson(main, l);
     var pb = main.querySelector(".print-btn"); if (pb) pb.onclick = function () { window.print(); };
+    [["[data-lu]", "fp-lus", "Lu", "Marquer comme lu"], ["[data-fav]", "fp-favs", "★ Favori", "☆ Ajouter aux favoris"]].forEach(function (x) {
+      var b = main.querySelector(x[0]); if (!b) return;
+      function paint() { var on = b.getAttribute("aria-pressed") === "true"; b.textContent = on ? (x[0] === "[data-lu]" ? "✓ " : "") + x[2] : x[3]; b.classList.toggle("on", on); }
+      paint();
+      b.onclick = function () { var on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); mineSet(x[1], l.id, on); paint(); };
+    });
     bindRevise(main);
     main.querySelectorAll("[data-sec]").forEach(function (a) {
       a.onclick = function (e) { e.preventDefault(); var t = document.getElementById(a.dataset.sec); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); };
@@ -497,12 +552,29 @@
     m.innerHTML = '<div class="tm-title">Thème</div>' + THEMES.map(function (t) {
       return '<button type="button" role="menuitemradio" aria-checked="' + (t[0] === cur) + '" data-p="' + t[0] + '"' + (t[0] === cur ? ' class="on"' : "") +
         '><span class="sw" style="background:linear-gradient(135deg,' + t[2] + ' 50%,' + t[3] + ' 50%)"></span>' + t[1] + "</button>";
-    }).join("") + '<label class="tm-calm"><input type="checkbox"' + (document.documentElement.classList.contains("fp-calme") ? " checked" : "") + "> Animations calmes</label>";
+    }).join("") + '<label class="tm-calm"><input type="checkbox"' + (document.documentElement.classList.contains("fp-calme") ? " checked" : "") + "> Animations calmes</label>" +
+      '<div class="tm-txt"><span>Texte</span>' + [["", "A"], ["l", "A+"], ["xl", "A++"]].map(function (t) {
+        var on = t[0] ? document.documentElement.classList.contains("fp-txt-" + t[0]) : !/fp-txt-/.test(document.documentElement.className);
+        return '<button type="button" data-txt="' + t[0] + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : "") + ">" + t[1] + "</button>";
+      }).join("") + "</div>" +
+      '<label class="tm-calm tm-lis"><input type="checkbox"' + (document.documentElement.classList.contains("fp-lisible") ? " checked" : "") + "> Police plus lisible</label>";
     document.body.appendChild(m);
     m.querySelector(".tm-calm input").onchange = function () {
       var on = this.checked; document.documentElement.classList.toggle("fp-calme", on);
       try { localStorage.setItem("fp-calme", on ? "1" : "0"); } catch (e) {}
     };
+    m.querySelector(".tm-lis input").onchange = function () {
+      var on = this.checked; document.documentElement.classList.toggle("fp-lisible", on);
+      try { localStorage.setItem("fp-lisible", on ? "1" : "0"); } catch (e) {}
+    };
+    m.querySelectorAll("[data-txt]").forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation(); var de = document.documentElement;
+        de.classList.remove("fp-txt-l", "fp-txt-xl"); if (b.dataset.txt) de.classList.add("fp-txt-" + b.dataset.txt);
+        try { localStorage.setItem("fp-txt", b.dataset.txt); } catch (e2) {}
+        m.querySelectorAll("[data-txt]").forEach(function (x) { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+      };
+    });
     var r = this.getBoundingClientRect();
     m.style.left = Math.max(8, r.right - m.offsetWidth) + "px";
     m.style.top = Math.max(8, r.top - m.offsetHeight - 8) + "px";

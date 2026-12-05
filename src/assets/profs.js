@@ -45,6 +45,7 @@
     cache = { t: Date.now(), p: pr }; pr.catch(function () { cache = null; });
     return pr;
   }
+  function subjOf(p) { return fp().data.subjects.filter(function (x) { return x.name === p.subject; })[0]; } // discipline enseignee (avec des cours)
   function popCard(p) {
     var m = S().modal('<div class="pf-pop">' + card(p) + '<p class="pt-help">Clique sur la carte pour la retourner.</p><div class="staff-actions"><button type="button" data-close>Fermer</button></div></div>');
     var c = m.el.querySelector(".pf-card"); c.onclick = function () { c.classList.toggle("flip"); };
@@ -419,7 +420,10 @@
     }
     function show(p) {
       var m = S().modal('<div class="pf-pop">' + card(p) + '<p class="pt-help">Clique sur la carte pour la retourner.</p>' +
-        '<div class="staff-actions">' + (staff ? '<button type="button" data-edit>Modifier</button>' : "") + '<button type="button" data-close>Fermer</button></div></div>');
+        '<div class="staff-actions">' + (subjOf(p) ? '<button type="button" class="primary" data-courses>Voir ses cours (' + subjOf(p).count + ")</button>" : "") +
+        (staff ? '<button type="button" data-edit>Modifier</button>' : "") + '<button type="button" data-close>Fermer</button></div></div>');
+      var go = m.el.querySelector("[data-courses]");
+      if (go) go.onclick = function () { m.close(); location.hash = "#/d/" + subjOf(p).slug; };
       var c = m.el.querySelector(".pf-card");
       c.onclick = function () { c.classList.toggle("flip"); };
       c.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); c.classList.toggle("flip"); } };
