@@ -1034,7 +1034,14 @@
       '<label class="gz-f gz-wide">Titre (notification et lettre)<input class="gz-gtitle" type="text" maxlength="200"></label>' +
       '<label class="gz-f gz-wide">Lignes de la lettre du hibou (une info par ligne, 10 au plus)<textarea class="gz-gticker" rows="3" maxlength="1700"></textarea></label>' +
       '<div class="gz-btns"><button type="button" class="primary gz-publish">Publier dans le jeu</button></div>' +
-      '<p class="gz-gmsg" role="status"></p></div></div></div></div></div>';
+      '<p class="gz-gmsg" role="status"></p>' +
+      '<div class="gz-admin" hidden><h4>Ministère : numéros et éditions</h4>' +
+      '<div class="gz-row"><label class="gz-f">Numérotation<select class="gz-aj"><option value="sorcier">La Gazette du Sorcier (les deux styles)</option><option value="poudlard">La Gazette de Poudlard</option></select></label>' +
+      '<label class="gz-f">Dernier numéro paru<input class="gz-alast" type="number" min="0" max="100000" step="1" value="0"></label></div>' +
+      '<p class="gz-help">0 = la prochaine gazette sera le n°1.</p>' +
+      '<div class="gz-btns"><button type="button" class="gz-aset">Fixer le numéro</button></div>' +
+      '<p class="gz-help">Éditions publiées dans le jeu (la plus récente en haut) :</p><ul class="gz-eds"></ul>' +
+      '<p class="gz-amsg" role="status"></p></div></div></div></div></div></div>';
     var form = main.querySelector(".gz-form"), cv = main.querySelector(".gz-canvas"), g = cv.getContext("2d");
     var msg = main.querySelector(".gz-msg"), bar = main.querySelector(".gz-bar"), dur = main.querySelector(".gz-dur");
 
@@ -1324,6 +1331,43 @@
         Object.keys(media).forEach(function (n) { if (media[n] && media[n].kind === "video") media[n].el.play().catch(function () {}); });
       });
     };
+    // Ministere : fixer le dernier numero d'un journal, retirer une edition publiee.
+    (function () {
+      var S = window.RWStaff, ses = S && S.session(), box = main.querySelector(".gz-admin");
+      if (!ses || ses.role !== "staff") return;
+      box.hidden = false;
+      var amsg = box.querySelector(".gz-amsg"), eds = box.querySelector(".gz-eds"), aj = box.querySelector(".gz-aj"), al = box.querySelector(".gz-alast");
+      function loadNum() {
+        S.rpc("fp_gazette_number", { p_role: ses.role, p_name: ses.name || "", p_secret: ses.secret, p_journal: aj.value, p_take: false })
+          .then(function (r) { al.value = r.last; }).catch(function () {});
+      }
+      aj.onchange = loadNum; loadNum();
+      box.querySelector(".gz-aset").onclick = function () {
+        var n = Math.floor(+al.value);
+        if (!(n >= 0 && n <= 100000)) { amsg.textContent = "Numéro invalide."; return; }
+        amsg.textContent = "Enregistrement...";
+        S.rpc("fp_gazette_set_number", { p_name: ses.name || "", p_password: ses.secret, p_journal: aj.value, p_last: n })
+          .then(function () { amsg.textContent = "Numéro fixé : la prochaine sera le n°" + (n + 1) + "."; reserved = null; refreshNum(); })
+          .catch(function (e) { amsg.textContent = "Erreur : " + e.message; });
+      };
+      function loadEds() {
+        fetch("gazette/editions.json?n=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }).then(function (list) {
+          eds.innerHTML = list.length ? list.map(function (e) {
+            return '<li><span><strong>' + esc((e.num ? e.num + " · " : "") + e.title) + "</strong><small>" + esc((J[e.journal] ? J[e.journal].name : e.journal) + " · " +
+              new Date(e.date).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) + (e.by ? " · " + e.by : "")) + '</small></span><button type="button" data-rm="' + esc(e.id) + '">Retirer</button></li>';
+          }).join("") : "<li><small>Aucune édition publiée.</small></li>";
+        });
+      }
+      loadEds();
+      eds.onclick = function (ev) {
+        var b = ev.target.closest("[data-rm]"); if (!b) return;
+        if (!confirm("Retirer cette gazette du jeu et du site ?")) return;
+        b.disabled = true; amsg.textContent = "Retrait en cours...";
+        S.rpc("fp_gazette_remove", { p_name: ses.name || "", p_password: ses.secret, p_id: b.dataset.rm })
+          .then(function () { b.closest("li").remove(); amsg.textContent = "Retirée. Elle disparaîtra du jeu et du site dans 1 à 2 minutes."; })
+          .catch(function (e) { b.disabled = false; amsg.textContent = "Erreur : " + e.message; });
+      };
+    })();
     var dlist = main.querySelector(".gz-dlist"), dmsg = main.querySelector(".gz-dmsg");
     function drafts() {
       dbDo("readonly", function (s) { return s.getAll(); }).then(function (all) {

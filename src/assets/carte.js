@@ -8,7 +8,7 @@
   // Couverture : chateau a l'encre (assets/chateau.webp, dessin fourni par le staff), devise manuscrite, tache, pas.
   function cover() {
     var s = '<svg viewBox="0 0 340 442" preserveAspectRatio="xMidYMid meet" aria-hidden="true">';
-    s += '<text x="170" y="34" class="mm-hand mm-c">Je jure solennellement</text><text x="170" y="56" class="mm-hand mm-hand-s mm-c">que mes intentions sont mauvaises...</text>';
+    s += '<text x="170" y="34" class="mm-hand mm-c mm-write">' + ink("Je jure solennellement", .6) + '</text><text x="170" y="56" class="mm-hand mm-hand-s mm-c mm-write">' + ink("que mes intentions sont mauvaises...", 1.75) + "</text>";
     s += '<image href="assets/chateau.webp" x="4" y="64" width="332" height="294" class="mm-castle"/>';
     var B = rng(3), blot = "";
     for (var q = 0; q < 9; q++) blot += '<circle cx="' + r1(60 + B() * 50) + '" cy="' + r1(388 + B() * 22) + '" r="' + r1(3 + B() * 8) + '"/>';
@@ -21,12 +21,27 @@
     s += steps(178, 436, 4, 90);
     return s + "</svg>";
   }
+  function ink(t, d) { // texte ecrit lettre a lettre (delai de depart d, en secondes)
+    var o = "";
+    for (var j = 0; j < t.length; j++) o += '<tspan class="mm-ch" style="animation-delay:' + (d + j * .05).toFixed(2) + 's">' + t.charAt(j) + "</tspan>";
+    return o;
+  }
+  // personnages qui marchent : un nom suit ses empreintes (noms inventes, tires au hasard a chaque scene)
+  var WHO = {
+    eleve: ["Iris Morel", "Théo Lambert", "Mira Vosk", "Elio Brandt", "Nora Fenwick", "Alden Croft", "Lise Ombreval", "Côme Arden"],
+    prefet: ["Préfète Ashby", "Préfet Delorme", "Préfète Quill"],
+    prof: ["Prof. Hargreave", "Prof. Sélène Mott", "Prof. Varrow", "Prof. Aubépine"]
+  };
   // empreintes de pas qui avancent (vers le haut)
-  function steps(x, y, n, rot) {
+  function steps(x, y, n, rot, who) {
     var s = '<g transform="rotate(' + rot + " " + x + " " + y + ')">';
     for (var i = 0; i < n; i++) {
       var px = x + (i % 2 ? 6 : 0), py = y - i * 13;
       s += '<g class="mm-step" style="animation-delay:' + r1(i * 0.45) + 's"><ellipse cx="' + px + '" cy="' + py + '" rx="2.3" ry="4" style="fill:var(--encre)"/><ellipse cx="' + px + '" cy="' + (py + 6) + '" rx="1.7" ry="1.9" style="fill:var(--encre)"/></g>';
+    }
+    if (who && WHO[who]) {
+      var nm = WHO[who][Math.floor(Math.random() * WHO[who].length)], ty = y + 2;
+      s += '<g class="mm-walk" style="--d:' + (-(n - 1) * 13) + 'px"><text x="' + (x + 14) + '" y="' + ty + '" class="mm-lab mm-who" transform="rotate(' + (-rot) + " " + (x + 14) + " " + ty + ')">' + nm + "</text></g>";
     }
     return s + "</g>";
   }
@@ -38,10 +53,11 @@
   }
   // etiquette manuscrite : chaque lettre est un tspan qui s'ecrit a son tour (delai croissant d'une etiquette a l'autre)
   var LBL = 0;
+  var GO = {"Cachots": "d/potions", "CACHOTS": "d/potions", "Salle des potions": "d/potions", "Potions": "d/potions", "Serres": "d/botanique", "Tour d'astronomie": "d/divination", "TOUR D'ASTRONOMIE": "d/divination", "Salle des cartes célestes": "d/divination", "Bibliothèque": "archives", "BIBLIOTHÈQUE": "archives", "Salle de lecture": "archives", "Réserve": "archives", "Salle des archives": "archives", "Grande Salle": "professeurs", "GRANDE SALLE": "professeurs", "Table des professeurs": "professeurs", "Tableau d'affichage": "reglement", "Volière": "gazette", "VOLIÈRE": "gazette", "Courrier": "gazette", "Salle commune": "revisions", "SALLE COMMUNE": "revisions", "Dortoir": "revisions"}; // lieu -> page des archives
   function lab(x, y, t, size, rot, caps) {
     var base = .9 + Math.min(LBL++ * .12, 1.6), inner = "";
     for (var j = 0; j < t.length; j++) inner += '<tspan class="mm-ch" style="animation-delay:' + (base + j * .04).toFixed(2) + 's">' + t.charAt(j) + "</tspan>";
-    return '<text x="' + x + '" y="' + y + '" class="mm-lab' + (caps ? " mm-labc" : "") + '"' + (size ? ' style="font-size:' + size + 'px"' : "") +
+    return '<text x="' + x + '" y="' + y + '" class="mm-lab' + (caps ? " mm-labc" : "") + (GO[t] ? ' mm-go" data-go="' + GO[t] : "") + '"' + (size ? ' style="font-size:' + size + 'px"' : "") +
       (rot ? ' transform="rotate(' + rot + " " + x + " " + y + ')"' : "") + ">" + inner + "</text>";
   }
   function flourish(x, y, w) {
@@ -104,7 +120,7 @@
     s += dl("M70 300 V318 H22 V398 H60 M110 398 H148 V318 H100 V300");
     s += stairs(116, 328, 20, 50, 9, 0) + lab(108, 353, "grand escalier", 6.5, -90) + lab(72, 364, "Hall d'entrée", 8.5);
     s += '<path d="M60 398 q2 10 12 12 M110 398 q-2 10 -12 12" class="mm-thin"/>' + lab(85, 428, "Grandes portes", 7);
-    s += steps(34, 390, 4, 0) + lab(40, 334, "Un élève", 6);
+    s += steps(34, 390, 4, 0, "eleve");
     return s;
   };
   SCENES.astro = function () {
@@ -129,7 +145,7 @@
     // remparts
     var d = "M10 414"; for (var m = 0; m < 14; m++) d += " h5 v-5 h5 v5";
     s += dl(d, 4) + lab(85, 434, "Remparts", 7.5);
-    s += compass(28, 292, 8) + steps(146, 352, 5, 0) + lab(150, 368, "Un préfet", 6);
+    s += compass(28, 292, 8) + steps(146, 352, 5, 0, "prefet");
     return s;
   };
   SCENES.cachots = function () {
@@ -154,7 +170,7 @@
     s += dl("M24 362 C50 352 120 352 146 366 C158 392 150 410 128 416 C96 424 60 424 38 414 C20 404 16 382 24 362 Z");
     for (var w = 0; w < 3; w++) s += '<path d="M' + (46 + w * 30) + ' 404 q4 -3 8 0 t8 0 t8 0" class="mm-hatch"/>';
     s += lab(85, 386, "Salle sous le lac", 8);
-    s += steps(66, 160, 5, 180) + lab(52, 222, "Un professeur", 6) + compass(150, 300, 8);
+    s += steps(66, 160, 5, 180, "prof") + compass(150, 300, 8);
     return s;
   };
   SCENES.biblio = function () {
@@ -175,7 +191,7 @@
     s += '<path d="M24 334 H66 M104 334 H146 M24 396 H66 M104 396 H146" class="mm-thin" style="stroke-width:3.4"/>';
     s += '<path d="M120 352 h16 v12 h-16 Z M120 352 l16 12 M136 352 l-16 12" class="mm-thin"/>';
     s += lab(85, 376, "Réserve", 9) + lab(85, 386, "accès interdit", 6.5);
-    s += steps(52, 386, 3, 0) + lab(52, 352, "Un élève", 6);
+    s += steps(52, 386, 3, 0, "eleve");
     return s;
   };
   SCENES.commune = function () {
@@ -199,7 +215,7 @@
     // tableau d'affichage
     s += '<path d="M58 366 h54 v30 h-54 Z" class="mm-thin" style="stroke-width:1.6"/><path d="M63 372 h14 v10 h-14 Z M82 371 h12 v14 h-12 Z M98 374 h10 v9 h-10 Z M68 386 h20 v6 h-20 Z" class="mm-hatch"/>';
     s += lab(85, 410, "Tableau d'affichage", 7) + compass(146, 424, 7);
-    s += steps(128, 192, 4, -20) + lab(140, 236, "Un élève", 6);
+    s += steps(128, 192, 4, -20, "eleve");
     return s;
   };
   SCENES.infirmerie = function () {
@@ -213,7 +229,7 @@
     s += lab(85, 160, "Infirmerie", 9.5);
     // chariot de soins
     s += '<path d="M76 196 h18 v10 h-18 Z" class="mm-thin"/><circle cx="80" cy="194" r="1.6" class="mm-thin"/><circle cx="86" cy="193" r="1.2" class="mm-thin"/><circle cx="91" cy="194" r="1.6" class="mm-thin"/>';
-    s += steps(80, 290, 5, 0) + lab(110, 290, "Un élève", 6);
+    s += steps(80, 290, 5, 0, "eleve");
     // bureau et reserve de potions
     s += dl("M57 300 V316") + dl("M18 316 H96 V392 H18 Z") + dl("M129 300 V316") + dl("M106 316 H152 V392 H106 Z");
     s += '<path d="M28 334 h36" class="mm-thin" style="stroke-width:3"/><circle cx="46" cy="346" r="3" class="mm-thin"/><path d="M28 372 h58 M28 380 h58" class="mm-hatch" stroke-dasharray="2 1.5"/>';
@@ -241,7 +257,7 @@
     s += lab(41, 364, "Courrier", 7.5);
     // plumes
     [[130, 268], [30, 230], [142, 400]].forEach(function (p) { s += '<path d="M' + p[0] + " " + p[1] + " q4 -6 10 -8 q-2 6 -10 8 l9 -7" + '" class="mm-thin"/>'; });
-    s += steps(124, 346, 4, 10) + lab(146, 360, "Un élève", 6) + lab(100, 428, "vers le château", 6.5) + compass(30, 420, 7);
+    s += steps(124, 346, 4, 10, "eleve") + lab(100, 428, "vers le château", 6.5) + compass(30, 420, 7);
     return s;
   };
   SCENES.ouest = function () {
@@ -269,7 +285,7 @@
       for (var g = 0; g < 3; g++) s += '<path d="M' + (27 + g * 36) + " 400 l14 -16 M" + (27 + g * 36) + " 386 l14 14" + '" class="mm-hatch"/>';
       s += lab(70, 420, "Serres", 9) + dl("M56 332 V362");
       s += compass(150, 412, 10);
-      s += steps(27, 232, 6, 0) + lab(44, 152, "Un professeur", 6.5, -90);
+      s += steps(27, 232, 6, 0, "prof");
     }
     return s;
   };
@@ -301,7 +317,7 @@
       // lac
       for (var w = 0; w < 4; w++) s += '<path d="M112 ' + (424 + w * 0) + " q5 -3 10 0 t10 0 t10 0 t10 0" + '" class="mm-hatch" transform="translate(' + (w % 2 ? -8 : 0) + " " + (w * -5) + ')"/>';
       s += lab(146, 438, "Lac", 7);
-      s += steps(120, 232, 6, -150) + '<path d="M100 214 h30" class="mm-thin"/>' + lab(115, 211, "Un professeur", 6.5);
+      s += steps(120, 232, 6, -150, "prof");
     }
     return s;
   };
@@ -311,7 +327,7 @@
     var open = !!window.__fpCarteOpen; // deja deplie dans cette page (re-affichage apres une erreur) ; sinon animation a chaque visite
     var c = cover();
     return '<div class="mm-zone"><div class="mm' + (open ? " open instant" : "") + '" id="mm">' +
-      '<div class="mm-center"><div class="mm-in">' + content + "</div></div>" +
+      '<div class="mm-center"><div class="mm-mob" aria-hidden="true">' + inside("salle", !open) + '</div><div class="mm-in">' + content + "</div></div>" +
       '<button type="button" class="mm-door mm-l" aria-label="Déplier le parchemin"><span class="mm-f"><span class="mm-art">' + c + '</span></span><span class="mm-b">' + inside("ouest", !open) + "</span></button>" +
       '<button type="button" class="mm-door mm-r" aria-label="Déplier le parchemin" tabindex="-1"><span class="mm-f"><span class="mm-art">' + c + '</span></span><span class="mm-b">' + inside("est", !open) + "</span></button>" +
       "</div></div>";
@@ -343,13 +359,17 @@
     function play(g) { g.classList.remove("pre", "in", "out"); g.getBoundingClientRect(); g.classList.add("in"); }
     var typed = 0; // pause pendant la frappe (le champ a le focus des l'arrivee, on ne se base donc pas sur le focus)
     mm.addEventListener("keydown", function () { typed = Date.now(); });
-    function paused() { return document.hidden || window.innerWidth <= 760 || Date.now() - typed < 5000; }
+    function calm() { return document.documentElement.classList.contains("fp-calme"); }
+    function paused(g) { // les volets tournent sur grand ecran, le filigrane sur mobile
+      var mob = !!g.closest(".mm-mob");
+      return document.hidden || calm() || (window.innerWidth <= 760) !== mob || Date.now() - typed < 5000;
+    }
     function loop(g, delay) {
       var idx = SC.indexOf(g.getAttribute("data-sc"));
       function hold(ms) {
         setTimeout(function () {
           if (!mm.isConnected) return;
-          if (paused()) return hold(1500);
+          if (paused(g)) return hold(1500);
           g.classList.remove("in"); g.classList.add("out");
           setTimeout(function () {
             if (!mm.isConnected) return;
@@ -379,6 +399,12 @@
       setTimeout(function () { if (onOpen) onOpen(); }, mm.classList.contains("instant") ? 0 : 1700);
     }
     mm.querySelectorAll(".mm-door").forEach(function (d) { d.addEventListener("click", openIt); });
+    // lieux cliquables : menent a la page correspondante (archives reservees aux professeurs et au Ministere)
+    mm.addEventListener("click", function (e) {
+      var t = e.target.closest && e.target.closest("[data-go]");
+      if (!t || !mm.classList.contains("open") || document.documentElement.classList.contains("fp-locked")) return;
+      e.stopPropagation(); location.hash = "#/" + t.getAttribute("data-go");
+    }, true);
     if (mm.classList.contains("open")) { start(true); if (onOpen) onOpen(); }
   }
   window.FPCarte = { html: html, bind: bind };

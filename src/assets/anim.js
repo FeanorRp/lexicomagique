@@ -19,7 +19,7 @@
   for (var i = 0; i < 46; i++) P.push(spawn());
   addEventListener("resize", size);
   function tick() {
-    if (!document.hidden) {
+    if (!document.hidden && !document.documentElement.classList.contains("fp-calme")) {
       ctx.clearRect(0, 0, W, H);
       P.forEach(function (p, k) {
         p.y -= p.vy; p.x += p.vx + Math.sin(p.ph) * .12; p.ph += p.sp;
@@ -39,7 +39,7 @@
   // De temps en temps, un livre bouge sur son etagere.
   setInterval(function () {
     var books = document.querySelectorAll(".book");
-    if (!books.length || document.hidden) return;
+    if (!books.length || document.hidden || document.documentElement.classList.contains("fp-calme")) return;
     var b = books[Math.floor(Math.random() * books.length)];
     b.classList.remove("nudge"); void b.offsetWidth; b.classList.add("nudge");
     setTimeout(function () { b.classList.remove("nudge"); }, 1200);

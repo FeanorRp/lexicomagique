@@ -88,12 +88,13 @@
   function nav(active) {
     var h = '<a href="#/"' + (active === "portal" ? ' class="active"' : "") + ">" + icon("portail") + "Portail</a>";
     if (!logged()) { $("#nav").innerHTML = h; return; }
-    if (!readers()) { $("#nav").innerHTML = h + '<a href="#/atelier"' + (active === "atelier" ? ' class="active"' : "") + ">" + icon("gazette") + "Atelier Gazette</a>"; return; }
+    if (!readers()) { $("#nav").innerHTML = h + '<a href="#/atelier"' + (active === "atelier" ? ' class="active"' : "") + ">" + icon("gazette") + "Atelier Gazette</a>" + '<a href="#/gazette"' + (active === "gazette" ? ' class="active"' : "") + ">" + icon("gazette") + "Anciens numéros</a>"; return; }
     h += '<a href="#/archives"' + (active === "home" ? ' class="active"' : "") + ">" + icon("_") + "Salle des archives</a>";
     h += '<a href="#/professeurs"' + (active === "profs" ? ' class="active"' : "") + ">" + icon("profs") + "Corps enseignant</a>";
     h += '<a href="#/revisions"' + (active === "revisions" ? ' class="active"' : "") + ">" + icon("revisions") + "Fiches de révision</a>";
     h += '<a href="#/reglement"' + (active === "rules" ? ' class="active"' : "") + ">" + icon("reglement") + "Règlement</a>";
     if (role() === "staff") h += '<a href="#/atelier"' + (active === "atelier" ? ' class="active"' : "") + ">" + icon("gazette") + "Atelier Gazette</a>";
+    h += '<a href="#/gazette"' + (active === "gazette" ? ' class="active"' : "") + ">" + icon("gazette") + "Anciens numéros</a>";
     h += '<div class="nav-title">Disciplines</div>';
     A.subjects.forEach(function (s) {
       h += '<a href="#/d/' + s.slug + '"' + (active === s.slug ? ' class="active"' : "") + ">" + icon(s.slug) + esc(s.name) + '<span class="count">' + s.count + "</span></a>";
@@ -265,6 +266,23 @@
     main.querySelectorAll("[data-sec]").forEach(function (a) {
       a.onclick = function (e) { e.preventDefault(); var t = document.getElementById(a.dataset.sec); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); };
     });
+    findInPage();
+  }
+  // Apres une recherche : surligne le premier passage trouve dans le cours et le fait defiler a l'ecran.
+  function findInPage() {
+    var q = ""; try { q = sessionStorage.getItem("fp-find") || ""; sessionStorage.removeItem("fp-find"); } catch (e) {}
+    var words = norm(q).split(/\s+/).filter(function (w) { return w.length > 1; });
+    var root = main.querySelector(".md"); if (!words.length || !root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n, first = null;
+    while ((n = walker.nextNode())) {
+      var t = n.nodeValue, nt = norm(t); if (nt.length !== t.length) continue;
+      for (var i = 0; i < words.length && !first; i++) {
+        var p = nt.indexOf(words[i]);
+        if (p >= 0) { var r = n.splitText(p); r.splitText(words[i].length); var m = document.createElement("mark"); m.className = "hl find"; r.parentNode.replaceChild(m, r); m.appendChild(r); first = m; }
+      }
+      if (first) break;
+    }
+    if (first) setTimeout(function () { first.scrollIntoView({ behavior: "smooth", block: "center" }); }, 350);
   }
 
   var RICONS = {
@@ -314,6 +332,49 @@
     });
   }
 
+  /* ---------- Anciens numeros de la Gazette (editions publiees dans le jeu) ---------- */
+  var JOURNAUX = { gothique: "La Gazette du Sorcier", sorcier: "La Gazette du Sorcier", poudlard: "La Gazette de Poudlard" };
+  function gazettes() {
+    nav("gazette");
+    main.innerHTML = '<div class="wrap"><div class="crumbs"><a href="#/">Portail</a> &rsaquo; Anciens numéros</div>' +
+      '<div class="hero"><h1>Anciens numéros</h1><p>Les gazettes parues dans le jeu, de la plus récente à la plus ancienne.</p><div class="ornament"></div></div>' +
+      '<div class="gzx-years"></div><div class="gzx-pile"><p class="gzx-empty">Chargement...</p></div></div>';
+    var pile = main.querySelector(".gzx-pile"), bar = main.querySelector(".gzx-years"), all = [], cur = "";
+    function show() {
+      var list = all.filter(function (e) { return !cur || e.journal === cur || (cur === "sorcier" && e.journal === "gothique"); });
+      pile.innerHTML = list.length ? list.map(function (e, i) {
+        var d = new Date(e.date);
+        return '<button type="button" class="gzx-paper" data-i="' + all.indexOf(e) + '" style="--r:' + ((i * 37 % 7) - 3) + 'deg">' +
+          '<img src="' + esc(e.image) + '" alt="" loading="lazy"><span class="gzx-cap"><strong>' + esc(e.title) + "</strong><small>" +
+          esc((JOURNAUX[e.journal] || "") + (e.num ? " · " + e.num : "") + " · " + d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })) + "</small></span></button>";
+      }).join("") : '<p class="gzx-empty">Aucune gazette n\'est encore parue.</p>';
+    }
+    fetch("gazette/editions.json?n=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }).then(function (list) {
+      all = Array.isArray(list) ? list : [];
+      var js = ["", "sorcier", "poudlard"].filter(function (j) { return !j || all.some(function (e) { return e.journal === j || (j === "sorcier" && e.journal === "gothique"); }); });
+      if (js.length > 2) bar.innerHTML = '<div class="years">' + js.map(function (j) { return '<button type="button" data-j="' + j + '"' + (j === cur ? ' class="on"' : "") + ">" + (j ? JOURNAUX[j] : "Toutes") + "</button>"; }).join("") + "</div>";
+      show();
+    });
+    bar.onclick = function (ev) {
+      var b = ev.target.closest("[data-j]"); if (!b) return;
+      cur = b.dataset.j; bar.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); }); show();
+    };
+    pile.onclick = function (ev) {
+      var b = ev.target.closest(".gzx-paper"); if (!b) return;
+      var e = all[+b.dataset.i], box = document.createElement("div");
+      box.className = "gzx-view"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", e.title);
+      box.innerHTML = '<figure><img src="' + esc(e.image) + '" alt="' + esc(e.title) + '"><figcaption><strong>' + esc(e.title) + "</strong>" +
+        (e.ticker && e.ticker.length ? "<ul>" + e.ticker.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : "") + "</figcaption></figure>" +
+        '<button type="button" class="gzx-close" aria-label="Fermer">&times;</button>';
+      document.body.appendChild(box);
+      function close() { box.remove(); document.removeEventListener("keydown", key); window.removeEventListener("hashchange", close); }
+      function key(k) { if (k.key === "Escape") close(); }
+      window.addEventListener("hashchange", close);
+      box.onclick = function (k) { if (k.target === box || k.target.closest(".gzx-close")) close(); };
+      document.addEventListener("keydown", key);
+      box.querySelector(".gzx-close").focus();
+    };
+  }
   function notFound() {
     nav("");
     main.innerHTML = '<div class="wrap"><div class="hero"><h1>Page introuvable</h1><p><a href="#/">Retour au portail</a></p></div></div>';
@@ -330,6 +391,7 @@
     var p = location.hash.replace(/^#\/?/, "").split("/");
     document.documentElement.classList.toggle("fp-locked", !readers());
     if (!logged() || !p[0] || p[0] === "portail" || p[0] === "suggestions") portalPage();
+    else if (p[0] === "gazette") gazettes();
     else if (!readers() && p[0] !== "atelier") portalPage();
     else if (p[0] === "archives") home();
     else if (p[0] === "atelier" && role() === "prof") portalPage();  // l'atelier : Gazette et Ministere seulement
@@ -402,10 +464,11 @@
       links[sel].classList.add("sel"); links[sel].scrollIntoView({ block: "nearest" });
     } else if (e.key === "Enter" && links[sel]) {
       var href = links[sel].getAttribute("href");
-      if (links[sel].target === "_blank") window.open(href, "_blank", "noopener"); else { location.hash = href; closeSearch(); }
+      if (links[sel].target === "_blank") window.open(href, "_blank", "noopener"); else { keepFind(href); location.hash = href; closeSearch(); }
     }
   });
-  res.addEventListener("click", function (e) { var a = e.target.closest("a[href]"); if (a && a.target !== "_blank") closeSearch(); });
+  function keepFind(href) { if (/^#\/c\//.test(href)) try { sessionStorage.setItem("fp-find", input.value.trim()); } catch (e) {} }
+  res.addEventListener("click", function (e) { var a = e.target.closest("a[href]"); if (a && a.target !== "_blank") { keepFind(a.getAttribute("href")); closeSearch(); } });
   modal.addEventListener("click", function (e) { if (e.target === modal) closeSearch(); });
   document.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(); }
@@ -434,8 +497,12 @@
     m.innerHTML = '<div class="tm-title">Thème</div>' + THEMES.map(function (t) {
       return '<button type="button" role="menuitemradio" aria-checked="' + (t[0] === cur) + '" data-p="' + t[0] + '"' + (t[0] === cur ? ' class="on"' : "") +
         '><span class="sw" style="background:linear-gradient(135deg,' + t[2] + ' 50%,' + t[3] + ' 50%)"></span>' + t[1] + "</button>";
-    }).join("");
+    }).join("") + '<label class="tm-calm"><input type="checkbox"' + (document.documentElement.classList.contains("fp-calme") ? " checked" : "") + "> Animations calmes</label>";
     document.body.appendChild(m);
+    m.querySelector(".tm-calm input").onchange = function () {
+      var on = this.checked; document.documentElement.classList.toggle("fp-calme", on);
+      try { localStorage.setItem("fp-calme", on ? "1" : "0"); } catch (e) {}
+    };
     var r = this.getBoundingClientRect();
     m.style.left = Math.max(8, r.right - m.offsetWidth) + "px";
     m.style.top = Math.max(8, r.top - m.offsetHeight - 8) + "px";
