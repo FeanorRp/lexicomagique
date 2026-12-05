@@ -78,6 +78,36 @@ def publish_gazette(errors):
     print(f"{len(editions)} gazette(s) publiee(s) pour le jeu")
 
 
+LINK_RE = re.compile(r"(?<!!)\[([^\]]+)\]\(([^)\s]+)\)")
+HASH_RE = re.compile(r"#/c/([a-z0-9-]+)")
+
+
+def check_content(lessons, retired, errors):
+    # Controles avant mise en ligne : liens, doublons, fiches orphelines ou incompletes.
+    ids = {l["id"] for l in lessons}
+    seen = {}
+    for l in lessons:
+        name = l["id"] + ".md"
+        for m in LINK_RE.finditer(l["content"]):
+            errors.append(f"{name}: lien Markdown non affiche par le site ([{m.group(1)[:40]}]({m.group(2)[:60]}))")
+        for m in HASH_RE.finditer(l["content"]):
+            if m.group(1) not in ids:
+                errors.append(f"{name}: lien vers un cours inconnu (#/c/{m.group(1)})")
+        key = (l["subject"], l["title"].lower())
+        if key in seen:
+            errors.append(f"{name}: meme titre que {seen[key]} dans {l['subject']}")
+        seen[key] = name
+        f = l.get("fiche")
+        if f:
+            vides = sum(1 for q in f["q"] if not q[1])
+            if vides:
+                errors.append(f"fiches/{l['id']}.json: {vides} question(s) sans reponse")
+    gone = {r["id"] for r in retired}
+    for f in sorted((ROOT / "content" / "fiches").glob("*.json")):
+        if f.stem not in ids and f.stem not in gone:
+            errors.append(f"fiches/{f.name}: aucun cours ne porte ce nom")
+
+
 def main():
     errors, lessons, retired = [], [], []
     for p in sorted((ROOT / "content" / "cours").glob("*.md")):
@@ -102,6 +132,12 @@ def main():
             year = int(meta.get("year") or 0)
         except (TypeError, ValueError):
             year = 0
+        if not str(meta.get("title") or "").strip():
+            errors.append(f"{p.name}: titre absent (le nom du fichier est utilise)")
+        if meta.get("year") is None:
+            errors.append(f"{p.name}: annee absente (range dans Generalites)")
+        if len(body.strip()) < 40:
+            errors.append(f"{p.name}: cours vide ou presque")
         date = meta.get("date")
         lessons.append({
             "id": name,
@@ -130,6 +166,7 @@ def main():
                     l["fiche"] = {"s": s, "q": q}
             except Exception as e:
                 errors.append(f"fiches/{f.name}: {e}")
+    check_content(lessons, retired, errors)
     data = {
         "subjects": [{"name": s, "slug": slugify(s), "count": sum(l["subject"] == s for l in lessons)} for s in subjects],
         "lessons": lessons,

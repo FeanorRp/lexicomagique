@@ -9,7 +9,7 @@ date: 2026-11-28
 
 ## I. Intro
 
-**L'Occlumancie** est une discipline[ ](https://harrypotter.fandom.com/fr/wiki/Magique)magique qui consiste à bloquer son esprit contre les tentatives de pénétration extérieure. Une personne qui la pratique est appelée** un occlumens**. L'occlumancie est la branche obscure dit occulte de la magie. Le fait de parvenir à lire dans l'esprit des autres, donc le contraire de l'occlumancie, est** la Legilimancie**.
+**L'Occlumancie** est une discipline magique qui consiste à bloquer son esprit contre les tentatives de pénétration extérieure. Une personne qui la pratique est appelée** un occlumens**. L'occlumancie est la branche obscure dit occulte de la magie. Le fait de parvenir à lire dans l'esprit des autres, donc le contraire de l'occlumancie, est** la Legilimancie**.
 
 ---
 

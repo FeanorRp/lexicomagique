@@ -594,6 +594,12 @@
   function staffTools() {
     var R = fp().data.retired || [];
     var h = '<h2 class="rules-h">Gestion</h2><div class="pt-tools">';
+    h += '<details class="pt-box" id="rpBox"><summary>Signalements d\'erreurs <span id="rpCount"></span></summary><div id="rpList"><p class="empty">Chargement...</p></div></details>';
+    h += '<details class="pt-box" id="anBox"><summary>Annonce de l\'accueil</summary><form id="anForm" class="pt-form" autocomplete="off">' +
+      '<p class="pt-help">Affichée en haut de la salle des archives pour tous les professeurs. Laisse le texte vide pour retirer l\'annonce.</p>' +
+      '<label class="staff-full">Texte (500 caractères max.)<textarea id="anText" rows="3" maxlength="500"></textarea></label>' +
+      '<div class="staff-row"><label>Afficher jusqu\'au (facultatif)<input id="anUntil" type="date"></label></div>' +
+      '<div class="staff-actions"><span class="staff-msg" id="anMsg" role="status"></span><button class="primary">Enregistrer</button></div></form></details>';
     h += '<details class="pt-box"><summary>Cours retirés (' + R.length + ")</summary>" +
       (R.length ? '<ul class="pt-retired">' + R.map(function (c) {
         return '<li><span><strong>' + esc(c.title) + "</strong> <small>" + esc(c.subject) + '</small></span><button type="button" data-restore="' + esc(c.id) + '">Restaurer</button></li>';
@@ -619,6 +625,50 @@
           .catch(function (e) { b.disabled = false; rmsg.className = "staff-msg err"; rmsg.textContent = e.message; });
       };
     });
+    // Signalements d'erreurs envoyes depuis les cours
+    var rpList = list.querySelector("#rpList"), rpCount = list.querySelector("#rpCount");
+    function loadReports() {
+      rpc("fp_staff_reports", { p_name: ses.name, p_password: ses.secret }).then(function (r) {
+        var open = r.open || [], done = r.done || [];
+        rpCount.textContent = "(" + open.length + ")";
+        rpCount.classList.toggle("pt-hot", open.length > 0);
+        function item(x, isOpen) {
+          var L = lessonById(x.target);
+          return '<li data-rid="' + x.id + '"><div><a href="#/c/' + encodeURIComponent(x.target) + '">' + esc(L ? L.title : x.target) + "</a>" +
+            (x.passage ? " <small>· " + esc(x.passage) + "</small>" : "") + '<p>' + esc(x.message) + "</p><small>" + esc(x.author) + " · " + esc(fmtDate(x.created_at)) +
+            (isOpen ? "" : " · traité par " + esc(x.done_by || "?")) + "</small></div>" +
+            (isOpen ? '<button type="button" data-rclose="' + x.id + '">Traité</button>' : "") + "</li>";
+        }
+        rpList.innerHTML = (open.length ? '<ul class="pt-reports">' + open.map(function (x) { return item(x, true); }).join("") + "</ul>" : '<p class="empty">Aucun signalement en attente.</p>') +
+          (done.length ? '<details class="pt-rdone"><summary>Déjà traités (' + done.length + ')</summary><ul class="pt-reports">' + done.map(function (x) { return item(x, false); }).join("") + "</ul></details>" : "") +
+          '<span class="staff-msg" id="rpMsg2" role="status"></span>';
+        rpList.querySelectorAll("[data-rclose]").forEach(function (b) {
+          b.onclick = function () {
+            b.disabled = true;
+            rpc("fp_staff_report_close", { p_name: ses.name, p_password: ses.secret, p_id: +b.dataset.rclose })
+              .then(loadReports)
+              .catch(function (e) { b.disabled = false; var o = rpList.querySelector("#rpMsg2"); o.className = "staff-msg err"; o.textContent = e.message; });
+          };
+        });
+      }).catch(function (e) {
+        rpList.innerHTML = '<p class="staff-msg err">' + esc(/schema cache|Could not find/i.test(e.message) ? "Fonction absente : colle supabase/infos_signalements.sql dans Supabase." : e.message) + "</p>";
+      });
+    }
+    loadReports();
+    // Annonce de l'accueil
+    var af = list.querySelector("#anForm"), amsg = list.querySelector("#anMsg");
+    rpc("fp_infos", {}).then(function (r) {
+      var a = r.announce; if (!a) return;
+      af.querySelector("#anText").value = a.text || ""; af.querySelector("#anUntil").value = a.until || "";
+    }).catch(function () {});
+    af.onsubmit = function (e) {
+      e.preventDefault();
+      var t = af.querySelector("#anText").value.trim(), u = af.querySelector("#anUntil").value;
+      amsg.className = "staff-msg"; amsg.textContent = "Enregistrement...";
+      rpc("fp_staff_set_announce", { p_name: ses.name, p_password: ses.secret, p_text: t, p_until: u || null })
+        .then(function () { amsg.textContent = t ? "Annonce publiée." : "Annonce retirée."; try { sessionStorage.removeItem("fp-infos"); } catch (x) {} })
+        .catch(function (err) { amsg.className = "staff-msg err"; amsg.textContent = err.message; });
+    };
     var f = list.querySelector("#cdForm"), cmsg = list.querySelector("#cdMsg");
     f.onsubmit = function (e) {
       e.preventDefault();
@@ -694,14 +744,47 @@
   /* ---------- Staff : retirer un cours (depuis la page du cours) ---------- */
   function decorateLesson(main, l) {
     var ses = session();
-    if (!ses || ses.role !== "staff") return;
     var row = main.querySelector(".seal-row");
-    if (!row) return;
+    if (!ses || !row || (ses.role !== "staff" && ses.role !== "prof")) return;
+    var rb = document.createElement("button");
+    rb.type = "button"; rb.className = "seal-btn seal-report";
+    rb.innerHTML = '<span class="wax"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span><span class="lbl">Signaler une erreur</span>';
+    row.appendChild(rb);
+    rb.onclick = function () { reportLesson(ses, l, main); };
+    if (ses.role !== "staff") return;
     var b = document.createElement("button");
     b.type = "button"; b.className = "seal-btn seal-black";
     b.innerHTML = '<span class="wax"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></span><span class="lbl">Retirer ce cours <small>(Ministère)</small></span>';
     row.appendChild(b);
     b.onclick = function () { removeLesson(ses, l); };
+  }
+  // Signalement rapide d'une erreur (coquille, date fausse...) : relu par le Ministere dans le portail.
+  function reportLesson(ses, l, main) {
+    var secs = Array.prototype.map.call(main.querySelectorAll(".md h2[id^=sec-], .md h3[id^=sec-]"), function (h) {
+      return h.textContent.replace(/¶$/, "").trim();
+    });
+    var m = modal(
+      '<div class="staff-head"><h2>Signaler une erreur</h2><button type="button" class="x" data-close aria-label="Fermer">&times;</button></div>' +
+      '<p class="staff-sub">' + esc(l.title) + " (" + esc(l.subject) + ")</p>" +
+      (secs.length ? '<label class="staff-full">Passage concerné<select id="rpSec"><option value="">Tout le cours / je ne sais pas</option>' +
+        secs.map(function (s) { return "<option>" + esc(s.slice(0, 200)) + "</option>"; }).join("") + "</select></label>" : "") +
+      '<label class="staff-full">Quelle erreur ?<textarea id="rpMsg" rows="5" maxlength="1000" placeholder="Ex. : la date d\'invention est 1612, pas 1621."></textarea></label>' +
+      '<p class="pt-help">Le Ministère de la Magie verra ton signalement dans le portail. Pour réécrire un passage, utilise plutôt « Proposer une modification ».</p>' +
+      '<div class="staff-actions"><span id="rpOut" class="staff-msg" role="status"></span><button type="button" data-close>Annuler</button><button type="button" class="primary" id="rpGo">Envoyer</button></div>');
+    var el = m.el, out = el.querySelector("#rpOut"), go = el.querySelector("#rpGo"), ta = el.querySelector("#rpMsg");
+    setTimeout(function () { ta.focus({ preventScroll: true }); }, 30);
+    go.onclick = function () {
+      var msg = ta.value.trim(), sec = el.querySelector("#rpSec");
+      out.className = "staff-msg err";
+      if (msg.length < 3) { out.textContent = "Décris l'erreur en quelques mots."; return; }
+      go.disabled = true; out.className = "staff-msg"; out.textContent = "Envoi...";
+      rpc("fp_report", { p_role: ses.role, p_name: ses.name || store("fp-staff-name") || "", p_secret: ses.secret, p_target: l.id, p_passage: sec ? sec.value : "", p_message: msg })
+        .then(function () {
+          el.querySelector(".staff-box").innerHTML = '<div class="staff-done"><h2>Merci</h2><p>Le signalement a été transmis au Ministère.</p><button type="button" class="primary" data-close>Fermer</button></div>';
+          el.querySelector("[data-close]").onclick = m.close;
+        })
+        .catch(function (e) { go.disabled = false; out.className = "staff-msg err"; out.textContent = e.message; });
+    };
   }
   function removeLesson(ses, l) {
     var m = modal(
