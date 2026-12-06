@@ -594,68 +594,6 @@
       (see.length ? '<div><h2 class="year-h">Voir aussi <small>même discipline, même année</small></h2><div class="cards">' + see.map(card).join("") + "</div></div>" : "") + "</section>";
   }
 
-  /* Lecture a voix haute (synthese vocale du navigateur), bloc par bloc avec surlignage. */
-  var tts = { list: [], i: 0, u: null, on: false, paused: false };
-  var SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
-  function ttsVoices() { // voix francaises du navigateur (toutes les voix s'il n'y en a aucune)
-    var all = speechSynthesis.getVoices(), fr = all.filter(function (x) { return /^fr/i.test(x.lang); });
-    return fr.length ? fr : all;
-  }
-  function ttsVoice() {
-    var v = ttsVoices(), pick = localStorage.getItem("fp-voix") || "";
-    return v.filter(function (x) { return x.voiceURI === pick; })[0] ||
-      v.filter(function (x) { return /fr.FR/i.test(x.lang) && x.localService; })[0] || v.filter(function (x) { return /fr.FR/i.test(x.lang); })[0] || v[0] || null;
-  }
-  function ttsRate() { var r = +localStorage.getItem("fp-voix-vitesse"); return r >= 0.5 && r <= 2 ? r : 1; }
-  // Choix de la voix et de la vitesse (garde dans ce navigateur) ; s'applique tout de suite au passage en cours.
-  function ttsSettings() {
-    var vs = main.querySelector("[data-tts-voice]"), rs = main.querySelector("[data-tts-rate]"); if (!vs) return;
-    function fill() {
-      var v = ttsVoices(), cur = ttsVoice();
-      vs.innerHTML = '<option value="">Voix automatique</option>' + v.map(function (x) {
-        return '<option value="' + esc(x.voiceURI) + '"' + (localStorage.getItem("fp-voix") === x.voiceURI ? " selected" : "") + ">" + esc(x.name.replace(/^Microsoft\s+|\s+Online \(Natural\)/g, "").replace(/\s+-\s+.*$/, "") + (x.localService ? "" : " (en ligne)")) + "</option>";
-      }).join("");
-      vs.title = cur ? "Voix utilisée : " + cur.name : "";
-      vs.hidden = !v.length;
-    }
-    fill();
-    speechSynthesis.onvoiceschanged = function () { if (vs.isConnected) fill(); };
-    rs.value = String(ttsRate());
-    function restart() { if (tts.on && !tts.paused) { tts.u = null; speechSynthesis.cancel(); ttsSpeak(); } }
-    vs.onchange = function () { try { if (vs.value) localStorage.setItem("fp-voix", vs.value); else localStorage.removeItem("fp-voix"); } catch (e) {} fill(); restart(); };
-    rs.onchange = function () { try { localStorage.setItem("fp-voix-vitesse", rs.value); } catch (e) {} restart(); };
-  }
-  function ttsText(el) { var c = el.cloneNode(true); c.querySelectorAll("button").forEach(function (b) { b.remove(); }); return c.textContent.replace(/\s+/g, " ").trim(); }
-  function ttsUi() {
-    var p = main.querySelector('[data-tts="play"]'), pa = main.querySelector('[data-tts="pause"]'), st = main.querySelector('[data-tts="stop"]'); if (!p) return;
-    p.hidden = tts.on && !tts.paused; p.textContent = tts.paused ? "Reprendre" : "Écouter le cours"; pa.hidden = !tts.on || tts.paused; st.hidden = !tts.on;
-  }
-  function ttsStop() {
-    if (!window.speechSynthesis || (!tts.on && !tts.u)) return;
-    tts.on = false; tts.paused = false; tts.u = null; speechSynthesis.cancel();
-    main.querySelectorAll(".tts-on").forEach(function (e) { e.classList.remove("tts-on"); }); ttsUi();
-  }
-  function ttsSpeak() {
-    if (!tts.on) return;
-    var el = tts.list[tts.i]; if (!el || !el.isConnected) return ttsStop();
-    var t = ttsText(el); if (!t) { tts.i++; return ttsSpeak(); }
-    main.querySelectorAll(".tts-on").forEach(function (e) { e.classList.remove("tts-on"); });
-    el.classList.add("tts-on"); el.scrollIntoView({ behavior: "smooth", block: "center" });
-    var u = new SpeechSynthesisUtterance(t), v = ttsVoice(); u.lang = v ? v.lang : "fr-FR"; if (v) u.voice = v; u.rate = ttsRate();
-    u.onend = function () { if (tts.u !== u) return; tts.i++; ttsSpeak(); };
-    u.onerror = function (e) { if (tts.u !== u || e.error === "interrupted" || e.error === "canceled") return; ttsStop(); };
-    tts.u = u; speechSynthesis.speak(u);
-  }
-  function ttsStart(from) {
-    var root = main.querySelector(".page.right .md"); if (!root) return;
-    tts.u = null; speechSynthesis.cancel();
-    tts.list = Array.prototype.filter.call(root.querySelectorAll("h2,h3,h4,p,li,blockquote,th,td"), function (e) {
-      return !e.closest(".seal-row,.print-notes,.folio") && !e.querySelector("p,li,blockquote,h2,h3,h4,table");
-    });
-    tts.i = 0; if (from) { var k = tts.list.indexOf(document.getElementById(from)); if (k >= 0) tts.i = k; }
-    tts.on = true; tts.paused = false; ttsUi(); ttsSpeak();
-  }
-
   /* Emploi du temps -> fichier agenda .ics (un evenement hebdomadaire par creneau, heure locale). */
   function icsDownload(list) {
     function e(s) { return String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
@@ -943,8 +881,7 @@
     var toc = [];
     tmp.querySelectorAll(tmp.querySelector("h2") ? "h2" : "h3").forEach(function (hh, i) {
       hh.id = "sec-" + i; toc.push('<li><a href="#" data-sec="sec-' + i + '">' + esc(hh.textContent) + "</a></li>");
-      hh.insertAdjacentHTML("beforeend", '<button type="button" class="sec-link" data-link="sec-' + i + '" title="Copier le lien vers ce passage" aria-label="Copier le lien vers ce passage">&para;</button>' +
-        (window.speechSynthesis ? '<button type="button" class="tts-from" data-from="sec-' + i + '" title="Écouter à partir d\'ici" aria-label="Écouter à partir d\'ici">' + SPK + "</button>" : ""));
+      hh.insertAdjacentHTML("beforeend", '<button type="button" class="sec-link" data-link="sec-' + i + '" title="Copier le lien vers ce passage" aria-label="Copier le lien vers ce passage">&para;</button>');
     });
     var note = mine("fp-notes")[l.id] || "";
     // lettrine seulement si le cours commence par un paragraphe d'introduction (jamais au milieu de la page)
@@ -963,9 +900,6 @@
       }).join("") + "</ol></details>" : "") +
       (l.summary ? '<p class="summary">' + esc(l.summary) + "</p>" : "") +
       '<button type="button" class="print-btn">Imprimer / PDF</button>' +
-      (window.speechSynthesis ? '<div class="tts" role="group" aria-label="Lecture à voix haute">' + SPK + '<button type="button" data-tts="play">Écouter le cours</button><button type="button" data-tts="pause" hidden>Pause</button><button type="button" data-tts="stop" hidden>Arrêter</button>' +
-        '<div class="tts-set"><select data-tts-voice aria-label="Voix"></select><select data-tts-rate aria-label="Vitesse">' +
-        [["0.8", "Lent"], ["1", "Normal"], ["1.2", "Rapide"], ["1.5", "Très rapide"]].map(function (x) { return '<option value="' + x[0] + '">' + x[1] + "</option>"; }).join("") + "</select></div></div>" : "") +
       '<div class="lufav"><button type="button" data-lu aria-pressed="' + !!mine("fp-lus")[l.id] + '"></button><button type="button" data-fav aria-pressed="' + !!mine("fp-favs")[l.id] + '"></button></div>' +
       '<details class="notes"' + (note ? " open" : "") + '><summary>Mes notes</summary><textarea rows="5" placeholder="Tes notes sur ce cours (gardées dans ce navigateur, imprimées avec le cours)">' + esc(note) + "</textarea><small></small></details>" +
       (toc.length ? '<div class="toc-h">Sommaire</div><ol class="toc">' + toc.join("") + "</ol>" : "") +
@@ -995,16 +929,6 @@
     });
     bindRevise(main);
     studyDay(); countRead(l.id);
-    main.querySelectorAll("[data-tts]").forEach(function (b) {
-      b.onclick = function () {
-        var k = b.dataset.tts;
-        if (k === "play") { if (tts.paused) { tts.paused = false; speechSynthesis.resume(); ttsUi(); } else ttsStart(""); }
-        else if (k === "pause") { tts.paused = true; speechSynthesis.pause(); ttsUi(); }
-        else ttsStop();
-      };
-    });
-    main.querySelectorAll("[data-from]").forEach(function (b) { b.onclick = function () { ttsStart(b.dataset.from); }; });
-    if (window.speechSynthesis) ttsSettings();
     main.querySelectorAll("[data-sec]").forEach(function (a) {
       a.onclick = function (e) { e.preventDefault(); var t = document.getElementById(a.dataset.sec); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); };
     });
@@ -1164,7 +1088,6 @@
   function route() {
     var p = location.hash.replace(/^#\/?/, "").split("/");
     readingId = "";
-    ttsStop();
     document.documentElement.classList.toggle("fp-locked", !readers());
     if (!logged() || !p[0] || p[0] === "portail" || p[0] === "suggestions") portalPage();
     else if (p[0] === "gazette") gazettes();
@@ -1321,7 +1244,7 @@
   };
 
   /* Sauvegarde des donnees de ce navigateur (lus, favoris, notes, scores, reglages) dans un fichier. */
-  var MYKEYS = /^fp-(lus|favs|notes|last|miss|jours|voix|voix-vitesse|quiz-[\w-]+|palette|txt|lisible|calme)$/;
+  var MYKEYS = /^fp-(lus|favs|notes|last|miss|jours|quiz-[\w-]+|palette|txt|lisible|calme)$/;
   function exportMine() {
     var data = {};
     for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (MYKEYS.test(k)) data[k] = localStorage.getItem(k); }
